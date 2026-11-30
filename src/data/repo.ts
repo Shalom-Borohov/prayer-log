@@ -24,9 +24,15 @@ async function updateDay(date: string, change: (day: DayRecord) => DayRecord) {
 }
 
 export function normalizeDay(day: DayRecord): DayRecord {
-  const { learning, ...withoutLearning } = withMinyanPlacesOnly(day)
+  const { learning, ...withoutLearning } = withTrimmedNote(withMinyanPlacesOnly(day))
 
   return learning?.length ? { ...withoutLearning, learning } : withoutLearning
+}
+
+function withTrimmedNote({ torahNote, ...day }: DayRecord): DayRecord {
+  const trimmed = torahNote?.trim()
+
+  return trimmed ? { ...day, torahNote: trimmed } : day
 }
 
 function withMinyanPlacesOnly({ places, ...day }: DayRecord): DayRecord {
@@ -71,9 +77,7 @@ export async function setTorah(date: string, learned: boolean) {
 }
 
 export async function setTorahNote(date: string, note: string) {
-  const torahNote = note.trim()
-
-  await updateDay(date, ({ torahNote: _previous, ...day }) => (torahNote ? { ...day, torahNote } : day))
+  await updateDay(date, (day) => ({ ...day, torahNote: note }))
 }
 
 export async function addLearning(date: string, entry: LearningEntry) {

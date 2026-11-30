@@ -2,6 +2,11 @@ import type { Release } from './releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.21.4',
+    features: [],
+    fixes: ['ייבוא גיבוי דוחה קובץ עם שני ימים באותו תאריך או ק״ש בלבד במנחה או במוסף, והערה של רווחים בלבד לא נשמרת'],
+  },
+  {
     version: '1.21.3',
     features: [],
     fixes: ['ב-VoiceOver, כל חלונית מוכרזת בשמה, וידית הגודל שלה בעברית'],

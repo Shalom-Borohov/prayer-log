@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { countBadRecords, exportBackup, parseBackup, restoreBackup } from '../../src/data/backup'
+import { countBadRecords, exportBackup, importPreview, parseBackup, restoreBackup } from '../../src/data/backup'
 import { addLearning, allDays, setPrayer, setTorah, setTorahNote, setWorn } from '../../src/data/repo'
 import { resetDb } from '../helpers/db'
 import { gemara, mishna } from '../helpers/learning'
@@ -153,6 +153,8 @@ describe('backup', () => {
       { ...valid, exportedAt: '2026-10-28' },
       { ...valid, days: undefined },
       { ...valid, days: [noTorah] },
+      { ...valid, days: [day, { ...day, torah: false }] },
+      { ...valid, days: [day, day] },
       withDay({ date: 20261024 }),
       withDay({ date: '24/10/2026' }),
       withDay({ date: '2026-10-24T00:00' }),
@@ -162,6 +164,8 @@ describe('backup', () => {
       withDay({ prayers: { neilah: 'minyan' } }),
       withDay({ prayers: { shacharit: 'late' } }),
       withDay({ prayers: { mincha: null } }),
+      withDay({ prayers: { mincha: 'shema' } }),
+      withDay({ prayers: { shacharit: 'minyan', musaf: 'shema' } }),
       withDay({ torah: 'true' }),
       withDay({ torahNote: 5 }),
       withDay({ torahNote: null }),
@@ -217,6 +221,21 @@ describe('backup', () => {
     expect(await allDays()).toStrictEqual([{ date: '2026-10-20', prayers: {}, torah: false, torahNote: 'דף יומי' }])
   })
 
+  it('trims notes on import, so a note of spaces alone neither counts in the preview nor is stored', async () => {
+    const days = [
+      { date: '2026-10-20', prayers: {}, torah: false, torahNote: '   ' },
+      { date: '2026-10-21', prayers: {}, torah: true, torahNote: '  דף יומי  ' },
+    ]
+
+    const backup = parseBackup(JSON.stringify({ version: 1, exportedAt, days }))
+
+    expect((await importPreview(backup)).file.count).toBe(1)
+
+    await restoreBackup(backup, null)
+
+    expect(await allDays()).toStrictEqual([{ date: '2026-10-21', prayers: {}, torah: true, torahNote: 'דף יומי' }])
+  })
+
   it('counts a day with a bad learning entry as a bad record', () => {
     const days = [
       { date: '2026-10-20', prayers: {}, torah: true, learning: [gemara('shabbat', 12)] },
@@ -224,5 +243,12 @@ describe('backup', () => {
     ]
 
     expect(countBadRecords(JSON.stringify({ version: 1, exportedAt, days }))).toBe(badLearning.length)
+  })
+
+  it('counts a stored מנחה ק״ש בלבד as a bad record on export', async () => {
+    await setPrayer('2026-10-20', 'shacharit', 'shema')
+    await setPrayer('2026-10-21', 'mincha', 'shema')
+
+    expect(countBadRecords(JSON.stringify(await exportBackup(exportedAt)))).toBe(1)
   })
 })
