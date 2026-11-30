@@ -70,6 +70,14 @@ describe('the report sheet', () => {
     expect(await sheetStatus()).toHaveTextContent(OPENED_NOTE)
   })
 
+  it('puts its notes below the GitHub button, so the button stays put when one appears', async () => {
+    await typeReport(REPORT)
+
+    const button = await screen.findByText('פתיחה ב-GitHub')
+
+    expect(button.compareDocumentPosition(await sheetStatus()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('says a long report will be cut before the tap, and stops saying so once it fits', async () => {
     await typeReport('כתבתי דיווח ארוך מאוד '.repeat(150))
 

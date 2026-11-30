@@ -50,6 +50,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   touch-action: manipulation;
+  transition: scale var(--press-duration) var(--ease-out);
 }
 
 .place-button:focus-visible {
@@ -62,6 +63,7 @@
   min-height: 1lh;
   font-size: 0.8125rem;
   color: var(--app-label-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .attendance {
@@ -88,7 +90,8 @@
   transition:
     background-color 160ms ease-out,
     color 160ms ease-out,
-    box-shadow 160ms ease-out;
+    box-shadow 160ms ease-out,
+    scale var(--press-duration) var(--ease-out);
 }
 
 .attendance button::after {
@@ -108,8 +111,10 @@
   color: var(--gold-leaf);
 }
 
-.attendance button:active {
-  transform: scale(0.97);
+.attendance button:active:not(:disabled),
+.check-button:active:not(:disabled),
+.place-button:active:not(:disabled) {
+  scale: var(--press-scale);
 }
 
 .attendance button:focus-visible,
@@ -141,6 +146,7 @@
   border: 0;
   background: transparent;
   touch-action: manipulation;
+  transition: scale var(--press-duration) var(--ease-out);
 }
 
 .torah-check {
@@ -187,6 +193,10 @@
   min-width: 0;
 }
 
+.expander .list-ios.list-inset.backfill {
+  margin-bottom: 0;
+}
+
 .backfill ion-label {
   color: var(--ion-color-primary);
 }
@@ -195,9 +205,5 @@
   .attendance button,
   .round-check {
     transition: none;
-  }
-
-  .attendance button:active {
-    transform: none;
   }
 }

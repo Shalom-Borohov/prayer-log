@@ -118,7 +118,7 @@ describe('keeping the reminder up to date', () => {
     await waitFor(async () =>
       expect(await screen.findByRole('switch', { name: 'תזכורת בערב' })).toHaveAttribute('aria-checked', 'false'),
     )
-    expect(screen.queryByText('שעה')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('שעה')).not.toBeInTheDocument())
   })
 
   it('turns the reminder off and drops its record when notifications were turned off in the phone’s settings', async () => {
@@ -130,7 +130,7 @@ describe('keeping the reminder up to date', () => {
     await waitFor(async () =>
       expect(await screen.findByRole('switch', { name: 'תזכורת בערב' })).toHaveAttribute('aria-checked', 'false'),
     )
-    expect(screen.queryByText('שעה')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('שעה')).not.toBeInTheDocument())
     await waitFor(() => expect(push.deletes().map(({ body }) => body)).toEqual([{ endpoint: push.endpoint }]))
     expect(push.puts()).toHaveLength(0)
   })

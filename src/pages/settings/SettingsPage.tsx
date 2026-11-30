@@ -19,6 +19,7 @@ import { restoreFromBackup } from '../../backup/backupFile'
 import { useLastBackup } from '../../backup/lastBackup'
 import { useBackupFile } from '../../backup/useBackupFile'
 import { useExportBackup } from '../../backup/useExportBackup'
+import { Expander } from '../../components/Expander'
 import { COMMON_COPY } from '../../copy/common'
 import { RESTORE_COPY } from '../../copy/restore'
 import type { Backup } from '../../data/backup'
@@ -87,17 +88,25 @@ export function SettingsPage({ tab }: { tab: Tab }) {
             <IonIcon slot="start" color="primary" icon={downloadOutline} aria-hidden="true" />
             <IonLabel>{COMMON_COPY.importBackup}</IonLabel>
           </IonItem>
-          {undoImport && (
-            <IonItem button detail={false} onClick={undoImport.confirm}>
-              <IonIcon slot="start" color="primary" icon={undoImport.icon} flipRtl aria-hidden="true" />
-              <IonLabel>{undoImport.label}</IonLabel>
-            </IonItem>
+          {undoImport !== undefined && (
+            <Expander open={undoImport !== null}>
+              {undoImport && (
+                <IonItem button detail={false} onClick={undoImport.confirm}>
+                  <IonIcon slot="start" color="primary" icon={undoImport.icon} flipRtl aria-hidden="true" />
+                  <IonLabel>{undoImport.label}</IonLabel>
+                </IonItem>
+              )}
+            </Expander>
           )}
         </IonList>
         <IonNote className="list-footer">
           {lastBackup === null ? COMMON_COPY.noBackupYet : SETTINGS_COPY.lastBackup(dateTimeLabel(lastBackup))}
         </IonNote>
-        {undoImport && <IonNote className="list-footer">{undoImport.footnote}</IonNote>}
+        {undoImport !== undefined && (
+          <Expander open={undoImport !== null}>
+            {undoImport && <IonNote className="list-footer">{undoImport.footnote}</IonNote>}
+          </Expander>
+        )}
         <IonNote className="list-footer">{SETTINGS_COPY.storageNote}</IonNote>
         <HistorySettings />
         <ReminderSettings />

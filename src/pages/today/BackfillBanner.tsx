@@ -1,6 +1,7 @@
 import { IonItem, IonLabel, IonList } from '@ionic/react'
 import { useLastBackup } from '../../backup/lastBackup'
 import { useExportBackup } from '../../backup/useExportBackup'
+import { Expander } from '../../components/Expander'
 import { backfillReminders } from '../../domain/backfill'
 import { backupReminder } from '../../domain/backupReminder'
 import type { DayRecord } from '../../domain/types'
@@ -18,22 +19,22 @@ export function BackfillBanner({ records, today, onOpen }: BackfillBannerProps) 
   const backup = backupReminder(records, lastBackup, today)
   const exportData = useExportBackup()
 
-  if (reminders.length === 0 && backup === null) {
-    return null
-  }
-
   return (
-    <IonList inset className="backfill">
-      {reminders.map((reminder) => (
-        <IonItem key={reminder.date} button detail onClick={() => onOpen(reminder.date)}>
-          <IonLabel>{reminderLabel(reminder)}</IonLabel>
-        </IonItem>
-      ))}
-      {backup && (
-        <IonItem button detail={false} onClick={exportData}>
-          <IonLabel>{backupReminderLabel(backup)}</IonLabel>
-        </IonItem>
-      )}
-    </IonList>
+    <Expander open={reminders.length > 0 || backup !== null}>
+      <IonList inset className="backfill">
+        {reminders.map((reminder) => (
+          <IonItem key={reminder.date} button detail onClick={() => onOpen(reminder.date)}>
+            <IonLabel>{reminderLabel(reminder)}</IonLabel>
+          </IonItem>
+        ))}
+        <Expander open={backup !== null}>
+          {backup && (
+            <IonItem button detail={false} onClick={exportData}>
+              <IonLabel>{backupReminderLabel(backup)}</IonLabel>
+            </IonItem>
+          )}
+        </Expander>
+      </IonList>
+    </Expander>
   )
 }

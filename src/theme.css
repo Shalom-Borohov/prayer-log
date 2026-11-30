@@ -59,6 +59,17 @@
   --choice-gap: 8px;
   --choice-outline-share: 40%;
   --choice-outline-neutral: rgba(60, 60, 67, 0.3);
+
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --press-scale: 0.96;
+  --press-duration: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-scale: 1;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -115,7 +126,6 @@ body {
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  font-variant-numeric: tabular-nums;
 }
 
 input,
@@ -199,7 +209,9 @@ ion-note {
   color: var(--app-label-secondary);
 }
 
-.list-footer + .list-footer {
+.list-footer + .list-footer,
+.list-footer + .expander .list-footer,
+.expander + .list-footer {
   margin-top: 0;
 }
 
@@ -213,6 +225,21 @@ ion-buttons ion-button::after,
 ion-buttons ion-back-button::after,
 .update-bar ion-button::after,
 ion-searchbar .searchbar-clear-button::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  translate: -50% -50%;
+}
+
+ion-datetime-button::part(native) {
+  position: relative;
+  overflow: visible;
+}
+
+ion-datetime-button::part(native)::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -241,6 +268,7 @@ ion-list.list-ios.list-inset {
   overflow: hidden;
   background: var(--ion-item-background);
   font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .ruled-table th,

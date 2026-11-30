@@ -41,7 +41,11 @@ export function useUndoImport() {
     return () => clearTimeout(timer)
   }, [expiresAt])
 
-  if (!copy || expiresAt === null || now >= expiresAt) {
+  if (copy === undefined) {
+    return undefined
+  }
+
+  if (copy === null || expiresAt === null || now >= expiresAt) {
     return null
   }
 

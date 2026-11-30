@@ -10,6 +10,7 @@ import { chooseBackupFile } from '../helpers/backupFile'
 import { freezeDate } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
 import { allMinyan, days } from '../helpers/days'
+import { animatedIn } from '../helpers/expanders'
 import { alertHeader, alertMessage, alertShown, clickAlertButton, toasts } from '../helpers/overlays'
 import { renderAt } from '../helpers/renderAt'
 import { asRead } from '../helpers/text'
@@ -71,6 +72,21 @@ describe('undoing an import in הגדרות', () => {
 
     expect(await screen.findByText(UNDO)).toBeVisible()
     expect(screen.getByText('אפשר לבטל עד 15.11.2026 10:00')).toBeVisible()
+  })
+
+  it('opens the undo row and its footnote smoothly after an import', async () => {
+    await importOlderFile()
+
+    expect(animatedIn(await screen.findByText(UNDO))).toBe(true)
+    expect(animatedIn(screen.getByText('אפשר לבטל עד 15.11.2026 10:00'))).toBe(true)
+  })
+
+  it('shows the undo row and its footnote in place, with no motion, when הגדרות opens later', async () => {
+    await restoreFromBackup(parseBackup(olderFile))
+    renderAt('/tabs/stats/settings')
+
+    expect(animatedIn(await screen.findByText(UNDO))).toBe(false)
+    expect(animatedIn(screen.getByText('אפשר לבטל עד 15.11.2026 10:00'))).toBe(false)
   })
 
   it('shows what comes back and changes nothing when cancelled', async () => {

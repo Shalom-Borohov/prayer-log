@@ -6,6 +6,8 @@ import { chooseBackupFile, stubShare } from '../helpers/backupFile'
 import { freezeDate } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
 import { allMinyan, day, days } from '../helpers/days'
+import { element } from '../helpers/dom'
+import { animatedIn, expanderOf } from '../helpers/expanders'
 import { buttonByLabel, expectInOrder, ionElement } from '../helpers/ionic'
 import { alertShown, clickAlertButton, overlaysSettled, toasts } from '../helpers/overlays'
 import { renderAt } from '../helpers/renderAt'
@@ -88,6 +90,24 @@ describe('the backup reminder', () => {
     await waitFor(() => expect(share).toHaveBeenCalledOnce())
     expect(share.mock.calls[0][0].files?.map((file) => file.name)).toEqual(['prayers-backup-2026-11-06.json'])
     await waitFor(() => expect(screen.queryByText(NEVER_LABEL)).not.toBeInTheDocument())
+  })
+
+  it('closes the whole banner smoothly after the share when the backup row was its only row', async () => {
+    await db.days.bulkPut(logged)
+    stubShare(() => Promise.resolve())
+
+    renderAt('/tabs/today')
+
+    const row = await screen.findByText(NEVER_LABEL)
+    const banner = element('.backfill')
+
+    expect(animatedIn(banner)).toBe(false)
+    expect(animatedIn(row)).toBe(false)
+
+    fireEvent.click(row)
+
+    await waitFor(() => expect(expanderOf(banner)).not.toHaveAttribute('data-open'))
+    await waitFor(() => expect(document.querySelector('.backfill')).not.toBeInTheDocument())
   })
 
   it('stays, with no message, when the share is cancelled', async () => {

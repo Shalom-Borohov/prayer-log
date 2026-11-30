@@ -10,6 +10,7 @@ import {
   IonToggle,
 } from '@ionic/react'
 import { useState } from 'react'
+import { Expander } from '../../components/Expander'
 import { COMMON_COPY } from '../../copy/common'
 import { ROLLOVER_HOUR } from '../../domain/logicalDay'
 import { useToast } from '../../hooks/useToast'
@@ -101,12 +102,12 @@ export function ReminderSettings() {
             {SETTINGS_COPY.eveningReminder}
           </IonToggle>
         </IonItem>
-        {enabled && (
+        <Expander open={enabled}>
           <IonItem>
             <IonLabel>{SETTINGS_COPY.reminderTime}</IonLabel>
             <IonDatetimeButton slot="end" datetime={TIME_PICKER_ID} />
           </IonItem>
-        )}
+        </Expander>
       </IonList>
       <IonNote className="list-footer">
         {pushSupported() ? SETTINGS_COPY.reminderNote : SETTINGS_COPY.reminderNeedsHomeScreen}
