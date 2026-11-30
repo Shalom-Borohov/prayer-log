@@ -39,6 +39,7 @@ Personal iPhone PWA for logging each day's prayers (במניין / ביחידו�
     - The version is the semver in `package.json`, starting at 1.0.0. Every PR that ships raises it: the minor number for features, the patch number for fixes.
     - PRs that change only CI or docs keep the version, since nothing on the phone changes (clarified 2026-11-08).
     - PRs that change only dependencies, like Dependabot's (decision 94), keep it too and add no release (clarified 2026-11-26, #89). Nothing the user notices changes, and the build time still shows that the phone has the new build. Owner's pick on 2026-11-26.
+    - PRs that change only tests, or that restructure code without changing what it does, keep it too and add no release (clarified 2026-11-30, #102). Nothing the user notices changes, as with dependency PRs. Owner's pick on 2026-11-30.
     - The build time is stamped in at build time.
 23. **Report a bug or idea (added 2026-10-30):** הגדרות has a "דיווח על באג / הצעה" row.
     - It opens a sheet with a באג / הצעה switch and a description field.

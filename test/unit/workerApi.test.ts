@@ -1,7 +1,10 @@
+import { buildPushHTTPRequest } from '@pushforge/builder'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ReminderRecord } from '../../src/reminder/record'
 import worker, { type Env } from '../../worker/src/index'
 import type { SubscriptionStore } from '../../worker/src/store'
+
+vi.mock(import('@pushforge/builder'), { spy: true })
 
 const workerUrl = 'https://prayer-log-reminder.example.workers.dev'
 
@@ -228,6 +231,28 @@ describe('reminder worker cron', () => {
     expect(endpoint).toBe('https://web.push.apple.com/device-token')
     expect(new Headers(init?.headers).get('TTL')).toBe('3600')
     expect(new Headers(init?.headers).get('Urgency')).toBe('high')
+  })
+
+  it('pushes its own text and a link to היום, for when the service worker doesn’t run', async () => {
+    const { env } = await subscribedEnv()
+    vi.stubGlobal('fetch', pushService(201))
+    vi.mocked(buildPushHTTPRequest).mockClear()
+
+    await runCron(env, tenPmInJerusalem)
+
+    const payload = {
+      web_push: 8030,
+      mutable: true,
+      notification: {
+        title: 'תפילות',
+        body: 'יש תפילות של היום שעוד לא נרשמו',
+        navigate: 'https://shalom-borohov.github.io/prayer-log/#/tabs/today',
+      },
+    }
+
+    expect(buildPushHTTPRequest).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ message: expect.objectContaining({ payload }) }),
+    )
   })
 
   it('sends nothing when the reminder is not due', async () => {
