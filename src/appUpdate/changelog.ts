@@ -2,7 +2,7 @@ import type { Release } from './releases'
 
 export const CHANGELOG: Release[] = [
   {
-    version: '1.21.4',
+    version: '1.21.5',
     features: [],
     fixes: [
       'כפתורים ושורות מגיבים ללחיצה',
@@ -10,6 +10,11 @@ export const CHANGELOG: Release[] = [
       'הספרות בטקסט ובלוח נראות כמו בשאר האייפון',
       'קל יותר ללחוץ על שעת התזכורת',
     ],
+  },
+  {
+    version: '1.21.4',
+    features: [],
+    fixes: ['ייבוא גיבוי דוחה קובץ עם שני ימים באותו תאריך או ק״ש בלבד במנחה או במוסף, והערה של רווחים בלבד לא נשמרת'],
   },
   {
     version: '1.21.3',

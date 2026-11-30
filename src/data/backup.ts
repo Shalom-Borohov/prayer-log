@@ -17,6 +17,7 @@ import {
 } from 'valibot'
 import { APP_COPY } from '../copy/app'
 import { isIsoDate } from '../domain/logicalDay'
+import { isShemaPrayer } from '../domain/prayersForDay'
 import { type DaySummary, summarizeDates } from '../domain/restorePreview'
 import { GEMARA_TRACTATES, MISHNA_TRACTATES } from '../domain/tractates'
 import { ATTENDANCES, type DayRecord, isEmptyDay, PRAYERS } from '../domain/types'
@@ -39,9 +40,12 @@ const learningEntrySchema = variant('kind', [
   object({ kind: literal('mishna'), tractate: picklist(MISHNA_TRACTATES), chapter: placeNumberSchema }),
 ])
 
+const marksShemaOnlyOnShemaPrayers = (prayers: DayRecord['prayers']) =>
+  PRAYERS.every((prayer) => prayers[prayer] !== 'shema' || isShemaPrayer(prayer))
+
 const dayRecordSchema = object({
   date: pipe(string(), check(isIsoDate)),
-  prayers: record(picklist(PRAYERS), picklist(ATTENDANCES)),
+  prayers: pipe(record(picklist(PRAYERS), picklist(ATTENDANCES)), check(marksShemaOnlyOnShemaPrayers)),
   places: optional(record(picklist(PRAYERS), string())),
   torah: boolean(),
   torahNote: optional(string()),
@@ -50,10 +54,12 @@ const dayRecordSchema = object({
   tallit: optional(boolean()),
 })
 
+const hasOneDayPerDate = (days: DayRecord[]) => new Set(days.map((day) => day.date)).size === days.length
+
 const backupSchema = object({
   version: literal(1),
   exportedAt: number(),
-  days: array(dayRecordSchema),
+  days: pipe(array(dayRecordSchema), check(hasOneDayPerDate)),
 })
 
 function parseJson(text: string) {
