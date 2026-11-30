@@ -78,7 +78,7 @@ export function CalendarPage() {
               onOpen={(date) => router.push(dayPath('calendar', date, today))}
             />
           )}
-          {holidays.length > 0 && (
+          {records && holidays.length > 0 && (
             <IonList inset>
               {holidays.map(({ date, names }) => (
                 <IonItem key={date}>

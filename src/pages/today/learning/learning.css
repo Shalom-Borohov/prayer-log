@@ -18,9 +18,14 @@
   gap: 12px;
   width: 100%;
   min-height: 44px;
+  border-radius: 6px;
   font: inherit;
   font-size: 0.9375rem;
   text-align: start;
+}
+
+.learning-row:active {
+  background: var(--app-fill);
 }
 
 .learning-text {
@@ -64,4 +69,9 @@ ion-picker.learning-picker {
   margin-inline-end: -10px;
   color: var(--ion-color-primary);
   font-size: 24px;
+  transition: scale var(--press-duration) var(--ease-out);
+}
+
+.add-learning:active:not(:disabled) {
+  scale: var(--press-scale);
 }

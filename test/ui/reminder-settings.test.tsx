@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { reminderRecordSchema } from '../../src/reminder/record'
 import { freezeDate } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
+import { animatedIn, expanderOf } from '../helpers/expanders'
 import { expectInOrder, expectNamedSheet, ionChange, ionElement } from '../helpers/ionic'
 import { toasts } from '../helpers/overlays'
 import { stubPush } from '../helpers/push'
@@ -131,7 +132,25 @@ describe('the evening reminder setting', () => {
     )
     expect(push.subscription.unsubscribe).toHaveBeenCalledOnce()
     expect(await reminderToggle()).toHaveAttribute('aria-checked', 'false')
-    expect(screen.queryByText('שעה')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('שעה')).not.toBeInTheDocument())
+  })
+
+  it('opens the שעה row when turned on and closes it when turned off, so the rows below move smoothly', async () => {
+    const push = stubPush()
+
+    renderAt(SETTINGS)
+    await turnOn()
+
+    const timeRow = await screen.findByText('שעה')
+
+    expect(animatedIn(timeRow)).toBe(true)
+    expect(expanderOf(timeRow)).toHaveAttribute('data-open')
+
+    await waitFor(() => expect(push.puts()).toHaveLength(1))
+    fireEvent.click(await reminderToggle())
+
+    await waitFor(() => expect(expanderOf(screen.getByText('שעה'))).not.toHaveAttribute('data-open'))
+    await waitFor(() => expect(screen.queryByText('שעה')).not.toBeInTheDocument())
   })
 
   it('says the action failed when turning it off fails', async () => {

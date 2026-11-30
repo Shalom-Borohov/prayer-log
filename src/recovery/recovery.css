@@ -33,10 +33,18 @@
   font-size: 17px;
 }
 
+.recovery button:not(.recovery-primary):active {
+  opacity: 0.4;
+}
+
 .recovery .recovery-primary {
   background: var(--ion-color-primary);
   color: var(--ion-color-primary-contrast);
   font-weight: 600;
+}
+
+.recovery .recovery-primary:active {
+  background: var(--ion-color-primary-shade);
 }
 
 .recovery .recovery-destructive {

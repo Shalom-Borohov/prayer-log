@@ -149,4 +149,27 @@ describe('calendar', () => {
     expect(await screen.findByText('ספטמבר 2026')).toBeInTheDocument()
     expect(await screen.findByText('יום כיפור')).toBeInTheDocument()
   })
+
+  it('shows the month’s holidays together with the grid, never before it', async () => {
+    let holidaysShownAlone = false
+
+    const observer = new MutationObserver(() => {
+      const holidaysShown = document.body.textContent?.includes('ראש חודש') === true
+
+      holidaysShownAlone ||= holidaysShown && !document.querySelector('.month-day')
+    })
+
+    observer.observe(document.body, { childList: true, subtree: true })
+
+    try {
+      renderAt('/tabs/calendar')
+
+      expect(await screen.findAllByText(/ראש חודש/)).not.toEqual([])
+      expect(await cell(1)).toBeInTheDocument()
+    } finally {
+      observer.disconnect()
+    }
+
+    expect(holidaysShownAlone).toBe(false)
+  })
 })

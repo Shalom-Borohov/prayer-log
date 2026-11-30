@@ -59,7 +59,6 @@ typography:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Arial Hebrew', sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 400
-    fontFeature: "tnum"
   subhead:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Arial Hebrew', sans-serif"
     fontSize: "0.9375rem"
@@ -78,7 +77,7 @@ typography:
 rounded:
   spine: "1.5px"
   spine-small: "1px"
-  cell: "8px"
+  cell: "6px"
   group: "14px"
   capsule: "20px"
   circle: "50%"
@@ -250,7 +249,7 @@ Spines use the display hue, so they lift in dark mode to stay visible on black. 
 
 **Display Font:** Frank Ruhl Libre 700 (bundled with the app, Hebrew subset only, falling back to the system stack for anything outside it)
 **Body Font:** SF (system: -apple-system, SF Pro Text, with Helvetica Neue and Arial Hebrew fallbacks)
-**Label/Mono Font:** none distinct; figures use tabular numerals app-wide.
+**Label/Mono Font:** none distinct; figures are the font's own, with tabular numerals only where The Tabular Rule asks for them.
 
 **Character:** A book face for the names and the iPhone's own face for everything else. Frank Ruhl Libre, a classic Hebrew book serif, sets the titles and the prayer names like a sefer's title page; every word a user reads or taps beyond those stays native, so the app still reads as part of the phone.
 
@@ -265,7 +264,7 @@ Spines use the display hue, so they lift in dark mode to stay visible on black. 
 ### Named Rules
 **The Title Page Rule.** Frank Ruhl Libre 700 sets only titles in a leather header and the row names on היום (`--title-face`). Every other word is SF at iOS text-style sizes. Labels above groups are sentence-case footnote in secondary label colour; no uppercase, no tracking.
 
-**The Tabular Rule.** Every number renders with tabular figures (set on body) so counts line up in tables and never jitter when they change.
+**The Tabular Rule.** Tabular figures only where numbers line up or change in place: the ruled tables (`.ruled-table`) and the streak lines on היום. Everywhere else (dates, the version line, day numbers in the month grid) numbers use the font's own figures, as iOS does.
 
 ## Layout
 
@@ -291,7 +290,7 @@ Flat. Depth comes from the grouped model (white cells on a grey-white ground, wa
 
 ## Shapes
 
-Small, square-shouldered marks inside softly rounded containers. Spines are narrow upright rectangles with barely softened corners (1.5px, or 1px at the small sizes). Containers are 14px for inset groups, tables, the month grid and Ionic inset lists, and 8px for month cells. Choice buttons (the attendance control and the neutral switches) are 40px capsules with fully rounded ends. Two round forms exist: the 26px Torah check circle and the 30px today circle. The smallest forms are the 5px תפילין square and the 9×3px טלית bar in the month grid. Hairlines are 0.5px. The only dashed line in the system is the empty spine slot.
+Small, square-shouldered marks inside softly rounded containers. Spines are narrow upright rectangles with barely softened corners (1.5px, or 1px at the small sizes). Containers are 14px for inset groups, tables, the month grid and Ionic inset lists, and 6px for month cells (the grid's 14px less its 8px padding) and the pressed fill of a learning row. Choice buttons (the attendance control and the neutral switches) are 40px capsules with fully rounded ends. Two round forms exist: the 26px Torah check circle and the 30px today circle. The smallest forms are the 5px תפילין square and the 9×3px טלית bar in the month grid. Hairlines are 0.5px. The only dashed line in the system is the empty spine slot.
 
 ## Components
 
@@ -308,10 +307,10 @@ Separate capsule buttons in the prayer's leather, sharing the row width equally:
 - **Buttons:** 40px tall with fully rounded ends, subhead 500, transparent, a 1px inside outline in the prayer's hue (40% light, 70% dark) and the label in the prayer's ink hue.
 - **Picked במניין:** the prayer's deep leather with gold-leaf text at 600 and a 1px outline in the display hue.
 - **Picked ביחידות or ק״ש בלבד:** the same deep leather and outline with white text at 600. Only במניין takes gold.
-- **States:** tapping the picked button clears it. Pressed scales to 0.97; colour and outline transitions run 160ms ease-out; 2px gilded focus ring offset 2px. Reduced motion removes both. No shadow at any state.
+- **States:** tapping the picked button clears it. Pressed scales to 0.96 (see Press); colour and outline transitions run 160ms ease-out; 2px gilded focus ring offset 2px. Reduced motion removes the scale and every transition. No shadow at any state.
 
 ### Neutral switches
-The period switch on סטטיסטיקה, גמרא | משנה in the learning sheet and באג | הצעה in the feedback sheet: Ionic segments drawn in the attendance control's form. No track; 8px gaps; 40px capsules with a 1px choice outline and label text at 500. The picked one fills with the plain leather, its text white, at 600. No hue and no gold.
+The period switch on סטטיסטיקה, גמרא | משנה in the learning sheet and באג | הצעה in the feedback sheet: Ionic segments drawn in the attendance control's form. No track; 8px gaps; 40px capsules with a 1px choice outline and label text at 500. The picked one fills with the plain leather, its text white, at 600. Pressed, any of them scales like an attendance button; Ionic's own shrink of the picked thumb is turned off. No hue and no gold.
 
 ### Place (בית כנסת)
 While a prayer is במניין with a place, the place name follows the prayer name on the title line. It uses subhead size in secondary label colour, never gold, and truncates with an ellipsis. It is a 44px target with negative margins, so the row never grows. Tapping it opens a native action sheet:
@@ -323,10 +322,10 @@ While a prayer is במניין with a place, the place name follows the prayer n
 The same sheet opens by itself whenever a prayer is marked במניין with no remembered place, until one is chosen.
 
 ### Round checks (Torah, תפילין, טלית)
-One shared form: a 26px circle inside a 44px target. Off: a 1.5px tertiary ring. On: the row's deep hue with a gold-leaf checkmark. The Torah check leads the Torah row, followed by title, streak line and mini shelf, with the learning entries and hints beneath it and then the borderless "הערה…" note line; תפילין and טלית sit side by side under the שחרית control, each circle followed by its label, the whole pair tappable. תפילין is absent on שבת, יום טוב and חול המועד.
+One shared form: a 26px circle inside a 44px target. Off: a 1.5px tertiary ring. On: the row's deep hue with a gold-leaf checkmark. Pressed, the button scales (the whole circle-and-label pair for תפילין and טלית). The Torah check leads the Torah row, followed by title, streak line and mini shelf, with the learning entries and hints beneath it and then the borderless "הערה…" note line; תפילין and טלית sit side by side under the שחרית control, each circle followed by its label, the whole pair tappable. תפילין is absent on שבת, יום טוב and חול המועד.
 
 ### Learning entries and hints
-Under the Torah row's top line, each saved entry is a 44px row in label colour, such as "גמרא · שבת דף י״ב", starting in the title's column and ending in a tertiary ›; it opens the learning sheet on that entry. On a day missing them, the latest earlier day's entries follow as hint rows: the place in secondary label colour after an empty 1.5px tertiary ring, the unticked Torah circle in the check's column. Hints are never gold and never dashed, and they read "בפעם הקודמת: …" to VoiceOver, so nothing unsaved looks saved. The "הערה…" note line ends in a 44px "+" in the primary ink of הקודם and הבא that adds an entry, so adding costs no extra row.
+Under the Torah row's top line, each saved entry is a 44px row in label colour, such as "גמרא · שבת דף י״ב", starting in the title's column and ending in a tertiary ›; it opens the learning sheet on that entry, and shows the fill colour with 6px corners while pressed. On a day missing them, the latest earlier day's entries follow as hint rows: the place in secondary label colour after an empty 1.5px tertiary ring, the unticked Torah circle in the check's column. Hints are never gold and never dashed, and they read "בפעם הקודמת: …" to VoiceOver, so nothing unsaved looks saved. The "הערה…" note line ends in a 44px "+" in the primary ink of הקודם and הבא that adds an entry, so adding costs no extra row.
 
 ### Learning sheet
 A half-height sheet (draggable to full) with a leather header: ביטול, the title לימוד, and שמירה. Below it, the neutral switch גמרא | משנה, then an inline iOS wheel picker with the מסכת column at the start (right) and the דף or פרק column after it, in Hebrew numerals. Ionic lays picker columns out left to right, so the picker reverses them for RTL. When editing, a destructive "מחיקת הלימוד" row sits in an inset group under the wheels.
@@ -362,7 +361,7 @@ The first inset group on הגדרות, under the label "גיבוי": ייצוא 
 A "היסטוריה" group on הגדרות, right after גיבוי: one disclosure-free "ייצוא היסטוריה" row with a document icon, and a footnote saying it is a text file for reading and not a backup.
 
 ### Feedback sheet
-A "דיווח על באג / הצעה" disclosure-free row in its own inset group on הגדרות, above the version line. It opens a full-screen modal with a leather header: ביטול, the title דיווח, and the neutral switch באג / הצעה. Below it are an inset "תיאור" text area, a footnote saying what is sent, and a full-width "פתיחה ב-GitHub" button that stays disabled until there is text. Tapping the button leaves the sheet open and changes ביטול to סגירה. Under the footnote, in the same style, a note appears when the report is too long for the link, and another after the first tap.
+A "דיווח על באג / הצעה" disclosure-free row in its own inset group on הגדרות, above the version line. It opens a full-screen modal with a leather header: ביטול, the title דיווח, and the neutral switch באג / הצעה. Below it are an inset "תיאור" text area, a footnote saying what is sent, and a full-width "פתיחה ב-GitHub" button that stays disabled until there is text. Tapping the button leaves the sheet open and changes ביטול to סגירה. Under the button, in the footnote style, a note appears when the report is too long for the link, and another after the first tap, so the button never moves.
 
 ### Version row and what's new sheet
 The version line "גרסה X · עודכנה …" is the last row on הגדרות, a disclosure row in its own inset group. It opens "מה חדש", a half-height sheet (it can be dragged to full height) with a leather header, the title מה חדש and סגירה at the end. Each release is an inset group headed "גרסה X", with "חדש" and "תיקונים" items holding bulleted lines. The same sheet opens by itself once after an update, with only the releases not seen yet.
@@ -371,7 +370,13 @@ The version line "גרסה X · עודכנה …" is the last row on הגדרו�
 When a new version is waiting, a flat bar sits directly above the tab bar on every tab: an item-background ground with a hairline top rule, a grey × (לא עכשיו) at the start, the label "גרסה חדשה זמינה", and a small round filled "עדכון" button in the primary ink at the end. Both buttons have a 44px tap area; the pill stays small. No gold.
 
 ### Recovery screen
-When a page can't draw, a plain full-screen page replaces the whole app, with no Ionic, no leather header and no tab bar: the page background, the title "משהו השתבש" (28px, 700), a line of body text, a full-width filled "ייצוא גיבוי" button in the primary ink, any export message, a full-width "ייבוא גיבוי" button on the quiet fill, and a full-width "טעינה מחדש" button on the quiet fill. A chosen file replaces "ייבוא גיבוי" with its warning line, a line each for what the file and the phone hold, "ייבוא" in the destructive red on the quiet fill, and "ביטול". An import failure is a line of body text above the import buttons. While a new version is waiting, the line "גרסה חדשה זמינה" sits above the last button, which reads "עדכון". All buttons are at least 44px tall with a 10px radius. No gold.
+When a page can't draw, a plain full-screen page replaces the whole app, with no Ionic, no leather header and no tab bar: the page background, the title "משהו השתבש" (28px, 700), a line of body text, a full-width filled "ייצוא גיבוי" button in the primary ink, any export message, a full-width "ייבוא גיבוי" button on the quiet fill, and a full-width "טעינה מחדש" button on the quiet fill. A chosen file replaces "ייבוא גיבוי" with its warning line, a line each for what the file and the phone hold, "ייבוא" in the destructive red on the quiet fill, and "ביטול". An import failure is a line of body text above the import buttons. While a new version is waiting, the line "גרסה חדשה זמינה" sits above the last button, which reads "עדכון". All buttons are at least 44px tall with a 10px radius. Pressed, the filled button darkens to the primary shade and the quiet ones drop to 40% opacity, as Ionic's iOS buttons do. No gold.
+
+### Press
+Every control answers a press. Buttons, the neutral switches, round checks, the place name and the "+" scale to 0.96 over 150ms on the ease-out curve `cubic-bezier(0.32, 0.72, 0, 1)` (`--press-scale`, `--press-duration`, `--ease-out`). Rows wider than about 200px (learning rows, recovery buttons, month cells) change their fill instead, since 4% of a wide surface is a jump. Ionic's items and toolbar buttons keep their native press. Reduce Motion sets `--press-scale` to 1, so nothing scales; fills stay.
+
+### Rows that come and go
+A row that appears or goes while it's on screen opens or closes in place: a one-cell grid whose row goes from 0fr to 1fr on the ease-in-out curve `cubic-bezier(0.77, 0, 0.175, 1)` (`--ease-in-out`), 250ms to open and 190ms to close (`src/components/Expander`). It's used for the reminder's שעה row, the backup row and the whole backfill banner, and the undo-import row with its footnote. A row already there when the page opens doesn't animate, a closed row can't be reached by tap or VoiceOver, and Reduce Motion makes it instant. The hairline above an open row and the footer spacing stay as without the wrapper.
 
 ## Do's and Don'ts
 
@@ -379,7 +384,7 @@ When a page can't draw, a plain full-screen page replaces the whole app, with no
 - **Do** show a prayer's state as a mark in a fixed slot: gold spine, bare leather, or empty dashed slot.
 - **Do** reuse the shelf when a new surface shows a prayer over time, at one of the three established sizes.
 - **Do** put anything filled behind gold-leaf text on `--hue-deep` so it holds contrast in dark mode.
-- **Do** present numbers in hairline-ruled tables with tabular figures, row header leading and value trailing at 600.
+- **Do** present numbers in hairline-ruled tables with tabular figures, row header leading and value trailing at 600; outside tables and streak lines, keep the font's own figures.
 - **Do** stamp in place: a change animates only the slot that changed, and rows never move or reflow.
 - **Do** keep every touch target at least 44px and honour reduced motion.
 

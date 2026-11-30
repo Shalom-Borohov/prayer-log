@@ -591,8 +591,23 @@
       },
       {
         "name": "press",
-        "value": "scale(0.97)",
-        "purpose": "Pressed attendance button; off under reduced motion."
+        "value": "scale 0.96, 150ms cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Pressed buttons, neutral switches, round checks, the place name and the add button; wide rows change fill instead; off under reduced motion."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Curve for presses and anything appearing (--ease-out)."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Curve for things resizing in place, such as the row expander (--ease-in-out)."
+      },
+      {
+        "name": "expander",
+        "value": "grid-template-rows 0fr to 1fr, 250ms open, 190ms close, ease-in-out",
+        "purpose": "Rows that come and go while on screen: the reminder time row, the backup row and banner, the undo-import row and footnote; instant under reduced motion."
       }
     ]
   },
@@ -611,7 +626,7 @@
       "refersTo": "attendance-button",
       "description": "Separate 40px capsules outlined in the prayer's leather; the picked one fills with the deep leather, gold-leaf text for במניין and white for ביחידות.",
       "html": "<div class=\"ds-attendance ds-hue-mincha\" dir=\"rtl\"><button class=\"ds-att-minyan\" aria-pressed=\"true\">במניין</button><button class=\"ds-att-alone\" aria-pressed=\"false\">ביחידות</button></div>",
-      "css": ".ds-hue-shacharit{--hue:var(--leather-shacharit,#1f4d3a);--hue-deep:#1f4d3a;--hue-ink:var(--leather-shacharit-ink,#1f4d3a)} .ds-hue-mincha{--hue:var(--leather-mincha,#7a2430);--hue-deep:#7a2430;--hue-ink:var(--leather-mincha-ink,#7a2430)} .ds-hue-maariv{--hue:var(--leather-maariv,#1e3355);--hue-deep:#1e3355;--hue-ink:var(--leather-maariv-ink,#1e3355)} .ds-hue-musaf{--hue:var(--leather-musaf,#5b3a6b);--hue-deep:#5b3a6b;--hue-ink:var(--leather-musaf-ink,#5b3a6b)} .ds-hue-torah{--hue:var(--leather-torah,#6b4423);--hue-deep:#6b4423} .ds-attendance{display:flex;gap:8px;padding-block:2px;font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Arial Hebrew', sans-serif} .ds-attendance button{position:relative;flex:1;min-height:40px;border:0;border-radius:20px;background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hue) var(--choice-outline-share,40%),transparent);color:var(--hue-ink);font:inherit;font-size:.9375rem;font-weight:500;white-space:nowrap;transition:background-color 160ms ease-out,color 160ms ease-out,box-shadow 160ms ease-out} .ds-attendance button::after{content:'';position:absolute;inset:-2px -4px} .ds-attendance button[aria-pressed='true']{background:var(--hue-deep);box-shadow:inset 0 0 0 1px var(--hue);color:var(--on-leather,#fff);font-weight:600} .ds-attendance .ds-att-minyan[aria-pressed='true']{color:var(--gold-leaf,#e2c27a)} .ds-attendance button:active{transform:scale(.97)} .ds-attendance button:focus-visible{outline:2px solid var(--ion-color-primary,#8a5a12);outline-offset:2px} @media (prefers-reduced-motion:reduce){.ds-attendance button{transition:none}.ds-attendance button:active{transform:none}}"
+      "css": ".ds-hue-shacharit{--hue:var(--leather-shacharit,#1f4d3a);--hue-deep:#1f4d3a;--hue-ink:var(--leather-shacharit-ink,#1f4d3a)} .ds-hue-mincha{--hue:var(--leather-mincha,#7a2430);--hue-deep:#7a2430;--hue-ink:var(--leather-mincha-ink,#7a2430)} .ds-hue-maariv{--hue:var(--leather-maariv,#1e3355);--hue-deep:#1e3355;--hue-ink:var(--leather-maariv-ink,#1e3355)} .ds-hue-musaf{--hue:var(--leather-musaf,#5b3a6b);--hue-deep:#5b3a6b;--hue-ink:var(--leather-musaf-ink,#5b3a6b)} .ds-hue-torah{--hue:var(--leather-torah,#6b4423);--hue-deep:#6b4423} .ds-attendance{display:flex;gap:8px;padding-block:2px;font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Arial Hebrew', sans-serif} .ds-attendance button{position:relative;flex:1;min-height:40px;border:0;border-radius:20px;background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hue) var(--choice-outline-share,40%),transparent);color:var(--hue-ink);font:inherit;font-size:.9375rem;font-weight:500;white-space:nowrap;transition:background-color 160ms ease-out,color 160ms ease-out,box-shadow 160ms ease-out,scale 150ms cubic-bezier(0.32,0.72,0,1)} .ds-attendance button::after{content:'';position:absolute;inset:-2px -4px} .ds-attendance button[aria-pressed='true']{background:var(--hue-deep);box-shadow:inset 0 0 0 1px var(--hue);color:var(--on-leather,#fff);font-weight:600} .ds-attendance .ds-att-minyan[aria-pressed='true']{color:var(--gold-leaf,#e2c27a)} .ds-attendance button:active:not(:disabled){scale:.96} .ds-attendance button:focus-visible{outline:2px solid var(--ion-color-primary,#8a5a12);outline-offset:2px} @media (prefers-reduced-motion:reduce){.ds-attendance button{transition:none}.ds-attendance button:active:not(:disabled){scale:none}}"
     },
     {
       "name": "Neutral Switch",
@@ -643,7 +658,7 @@
       "refersTo": "month-day",
       "description": "Day button: Gregorian number, Hebrew day letter, then one small spine per applicable prayer plus Torah, then a line with a small תפילין square and טלית bar when marked, then a caption line with the week's פרשה on שבת; today sits in a 30px leather circle.",
       "html": "<div class=\"ds-month\" dir=\"rtl\"><button class=\"ds-day is-today\"><span class=\"ds-num\">28</span><span class=\"ds-heb\">ז׳</span><span class=\"ds-spines\"><i class=\"ds-s ds-hue-shacharit ds-g\"></i><i class=\"ds-s ds-hue-mincha\"></i><i class=\"ds-s ds-hue-maariv ds-e\"></i><i class=\"ds-s ds-hue-torah ds-g\"></i></span><span class=\"ds-worn ds-hue-shacharit\"><i class=\"ds-worn-tefillin ds-worn-on\"></i><i class=\"ds-worn-tallit ds-worn-on\"></i></span></button><button class=\"ds-day\"><span class=\"ds-num\">27</span><span class=\"ds-heb\">ו׳</span><span class=\"ds-spines\"><i class=\"ds-s ds-hue-shacharit ds-g\"></i><i class=\"ds-s ds-hue-mincha ds-g\"></i><i class=\"ds-s ds-hue-maariv ds-g\"></i><i class=\"ds-s ds-hue-torah ds-e\"></i></span><span class=\"ds-worn ds-hue-shacharit\"><i class=\"ds-worn-tefillin ds-worn-on\"></i><i class=\"ds-worn-tallit\"></i></span></button></div>",
-      "css": ".ds-hue-shacharit{--hue:var(--leather-shacharit,#1f4d3a);--hue-deep:#1f4d3a} .ds-hue-mincha{--hue:var(--leather-mincha,#7a2430);--hue-deep:#7a2430} .ds-hue-maariv{--hue:var(--leather-maariv,#1e3355);--hue-deep:#1e3355} .ds-hue-musaf{--hue:var(--leather-musaf,#5b3a6b);--hue-deep:#5b3a6b} .ds-hue-torah{--hue:var(--leather-torah,#6b4423);--hue-deep:#6b4423} .ds-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:10px 8px 12px;border-radius:14px;background:var(--ion-item-background,#ffffff);font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Arial Hebrew', sans-serif} .ds-day{display:grid;justify-items:center;align-content:start;gap:1px;min-height:62px;padding:2px 0 4px;border:0;border-radius:8px;background:transparent;color:var(--app-label,#000);font:inherit} .ds-day:active{background:var(--app-fill,rgba(118,118,128,.12))} .ds-day:focus-visible{outline:2px solid var(--ion-color-primary,#8a5a12);outline-offset:-2px} .ds-num{display:grid;place-items:center;width:30px;height:30px;font-size:1.0625rem;font-weight:500;line-height:1} .ds-day.is-today .ds-num{border-radius:50%;background:var(--leather-band,#2b2320);color:var(--gold-leaf,#e2c27a);font-weight:700} .ds-heb{font-size:.6875rem;line-height:1.2;color:var(--app-label-secondary,rgba(60,60,67,.75))} .ds-spines{display:flex;gap:2px;margin-top:4px} .ds-s{display:block;width:4px;height:14px;border-radius:1px;background:var(--hue)} .ds-g{box-shadow:inset 0 3px 0 var(--gold,#a87a1f),inset 0 -3px 0 var(--gold,#a87a1f)} .ds-e{box-sizing:border-box;border:1px dashed var(--app-label-secondary,rgba(60,60,67,.75));background:transparent} .ds-worn{display:flex;align-items:center;gap:4px;height:5px;margin-top:2px} .ds-worn-tefillin{width:5px;height:5px;border-radius:1px} .ds-worn-tallit{width:9px;height:3px;border-radius:1px} .ds-worn-on{background:var(--hue)}"
+      "css": ".ds-hue-shacharit{--hue:var(--leather-shacharit,#1f4d3a);--hue-deep:#1f4d3a} .ds-hue-mincha{--hue:var(--leather-mincha,#7a2430);--hue-deep:#7a2430} .ds-hue-maariv{--hue:var(--leather-maariv,#1e3355);--hue-deep:#1e3355} .ds-hue-musaf{--hue:var(--leather-musaf,#5b3a6b);--hue-deep:#5b3a6b} .ds-hue-torah{--hue:var(--leather-torah,#6b4423);--hue-deep:#6b4423} .ds-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:10px 8px 12px;border-radius:14px;background:var(--ion-item-background,#ffffff);font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Arial Hebrew', sans-serif} .ds-day{display:grid;justify-items:center;align-content:start;gap:1px;min-height:62px;padding:2px 0 4px;border:0;border-radius:6px;background:transparent;color:var(--app-label,#000);font:inherit} .ds-day:active{background:var(--app-fill,rgba(118,118,128,.12))} .ds-day:focus-visible{outline:2px solid var(--ion-color-primary,#8a5a12);outline-offset:-2px} .ds-num{display:grid;place-items:center;width:30px;height:30px;font-size:1.0625rem;font-weight:500;line-height:1} .ds-day.is-today .ds-num{border-radius:50%;background:var(--leather-band,#2b2320);color:var(--gold-leaf,#e2c27a);font-weight:700} .ds-heb{font-size:.6875rem;line-height:1.2;color:var(--app-label-secondary,rgba(60,60,67,.75))} .ds-spines{display:flex;gap:2px;margin-top:4px} .ds-s{display:block;width:4px;height:14px;border-radius:1px;background:var(--hue)} .ds-g{box-shadow:inset 0 3px 0 var(--gold,#a87a1f),inset 0 -3px 0 var(--gold,#a87a1f)} .ds-e{box-sizing:border-box;border:1px dashed var(--app-label-secondary,rgba(60,60,67,.75));background:transparent} .ds-worn{display:flex;align-items:center;gap:4px;height:5px;margin-top:2px} .ds-worn-tefillin{width:5px;height:5px;border-radius:1px} .ds-worn-tallit{width:9px;height:3px;border-radius:1px} .ds-worn-on{background:var(--hue)}"
     },
     {
       "name": "Leather Shell",
@@ -696,7 +711,7 @@
       },
       {
         "name": "The Tabular Rule",
-        "body": "Every number renders with tabular figures (set on body) so counts line up in tables and never jitter when they change.",
+        "body": "Tabular figures only where numbers line up or change in place: the ruled tables (.ruled-table) and the streak lines on היום. Everywhere else (dates, the version line, day numbers in the month grid) numbers use the font's own figures, as iOS does.",
         "section": "typography"
       },
       {
@@ -709,7 +724,7 @@
       "**Do** show a prayer's state as a mark in a fixed slot: gold spine, bare leather, or empty dashed slot.",
       "**Do** reuse the shelf when a new surface shows a prayer over time, at one of the three established sizes.",
       "**Do** put anything filled behind gold-leaf text on `--hue-deep` so it holds contrast in dark mode.",
-      "**Do** present numbers in hairline-ruled tables with tabular figures, row header leading and value trailing at 600.",
+      "**Do** present numbers in hairline-ruled tables with tabular figures, row header leading and value trailing at 600; outside tables and streak lines, keep the font's own figures.",
       "**Do** stamp in place: a change animates only the slot that changed, and rows never move or reflow.",
       "**Do** keep every touch target at least 44px and honour reduced motion."
     ],

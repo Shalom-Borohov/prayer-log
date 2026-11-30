@@ -18,5 +18,5 @@ export function useAllPrayersMarked(date: string) {
 }
 
 export function useRestoreUndo() {
-  return useLiveQuery(readRestoreUndo)
+  return useLiveQuery(async () => (await readRestoreUndo()) ?? null)
 }

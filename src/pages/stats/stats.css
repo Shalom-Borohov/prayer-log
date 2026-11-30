@@ -76,7 +76,7 @@
   font-size: 0.9375rem;
   line-height: 1.4;
   color: var(--app-label-secondary);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .trend {

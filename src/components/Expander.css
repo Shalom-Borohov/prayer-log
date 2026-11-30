@@ -1,0 +1,37 @@
+.expander {
+  --expander-open: 250ms;
+  --expander-close: 190ms;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--expander-close) var(--ease-in-out);
+}
+
+.expander[data-open] {
+  grid-template-rows: 1fr;
+  transition-duration: var(--expander-open);
+}
+
+@starting-style {
+  .expander[data-animate][data-open] {
+    grid-template-rows: 0fr;
+  }
+}
+
+.expander-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.list-ios.list-inset.list-inset ion-item:has(+ .expander[data-open]) {
+  --inner-border-width: 0px 0px 0.55px 0px;
+}
+
+.list-ios.list-inset.list-inset ion-item:has(+ .expander:not([data-open])) {
+  --inner-border-width: 0px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expander {
+    transition: none;
+  }
+}
