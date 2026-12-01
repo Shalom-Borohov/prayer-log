@@ -197,10 +197,6 @@
   margin-bottom: 0;
 }
 
-.backfill ion-label {
-  color: var(--ion-color-primary);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .attendance button,
   .round-check {

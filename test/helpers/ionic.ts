@@ -20,15 +20,30 @@ export async function ionField(label: string) {
   return field
 }
 
-const VISIBLE_PAGE = '.ion-page:not(.ion-page-hidden)'
+const HIDDEN_PAGE = '.ion-page-hidden'
+
+const VISIBLE_PAGE = `.ion-page:not(${HIDDEN_PAGE})`
+
+const isOnShownPage = (element: Element) => element.closest(HIDDEN_PAGE) === null
 
 export function visibleAll(selector: string) {
-  return Array.from(document.querySelectorAll(`${VISIBLE_PAGE} ${selector}`))
+  return Array.from(document.querySelectorAll(`${VISIBLE_PAGE} ${selector}`)).filter(isOnShownPage)
+}
+
+export function shownPage() {
+  const [header] = visibleAll('ion-header')
+  const page = header?.closest('.ion-page')
+
+  if (!(page instanceof HTMLElement)) {
+    throw new Error('no shown page')
+  }
+
+  return page
 }
 
 export function ionElement(selector: string) {
   return waitFor(() => {
-    const element = document.querySelector(`${VISIBLE_PAGE} ${selector}`)
+    const [element] = visibleAll(selector)
 
     if (!element) {
       throw new Error(`no element ${selector}`)
@@ -56,6 +71,16 @@ export function buttonByLabel(label: string) {
 
     return ionButton
   })
+}
+
+export function tabButton(name: string) {
+  const button = Array.from(document.querySelectorAll('ion-tab-button')).find((tab) => tab.textContent?.includes(name))
+
+  if (!button) {
+    throw new Error(`no tab ${name}`)
+  }
+
+  return button
 }
 
 export function sheetDialog(modal: Element | null) {

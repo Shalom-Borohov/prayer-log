@@ -55,7 +55,9 @@ export const alertHeader = () => last('ion-alert .alert-title').textContent
 
 export const alertMessage = () => last('ion-alert .alert-message').textContent
 
-export const typeInAlert = (value: string) => fireEvent.input(last('ion-alert input'), { target: { value } })
+export const alertInput = () => last('ion-alert input')
+
+export const typeInAlert = (value: string) => fireEvent.input(alertInput(), { target: { value } })
 
 export const clickAlertButton = (text: string) => fireEvent.click(buttonIn('ion-alert', '.alert-button', text))
 

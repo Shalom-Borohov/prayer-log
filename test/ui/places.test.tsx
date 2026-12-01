@@ -9,9 +9,11 @@ import {
   actionSheetPresented,
   alertDismissed,
   alertHeader,
+  alertInput,
   alertShown,
   clickAlertButton,
   clickSheetButton,
+  overlaysSettled,
   sheetButton,
   sheetButtons,
   sheetHeader,
@@ -42,6 +44,8 @@ async function openNewPlace() {
   clickSheetButton('מקום חדש…')
   await presented
 }
+
+const pressReturnInAlert = () => fireEvent.keyDown(alertInput(), { key: 'Enter' })
 
 describe('בית כנסת', () => {
   beforeEach(resetDb)
@@ -108,6 +112,65 @@ describe('בית כנסת', () => {
     clickAlertButton('שמירה')
     await dismissed
 
+    expect(await placesOn('2026-10-28')).toEqual({ shacharit: 'בית יוסף' })
+  })
+
+  it('saves the new בית כנסת when Return is pressed', async () => {
+    await db.days.put(day('2026-10-28', { prayers: { shacharit: 'minyan' }, places: { shacharit: 'בית יוסף' } }))
+    renderAt('/tabs/today')
+
+    await openPicker('שחרית', 'בית יוסף')
+    await openNewPlace()
+
+    expect(alertInput()).toHaveAttribute('enterkeyhint', 'done')
+    expect(alertInput()).toHaveAttribute('autocomplete', 'off')
+
+    const dismissed = alertDismissed()
+
+    typeInAlert('  אוהל משה ')
+    pressReturnInAlert()
+    await dismissed
+
+    await waitFor(async () => expect(await placesOn('2026-10-28')).toEqual({ shacharit: 'אוהל משה' }))
+  })
+
+  it('keeps the new בית כנסת open when Return is pressed on a blank name', async () => {
+    await db.days.put(day('2026-10-28', { prayers: { shacharit: 'minyan' }, places: { shacharit: 'בית יוסף' } }))
+    renderAt('/tabs/today')
+
+    await openPicker('שחרית', 'בית יוסף')
+    await openNewPlace()
+
+    let dismissed = false
+
+    document.addEventListener('ionAlertDidDismiss', () => (dismissed = true), { once: true })
+
+    pressReturnInAlert()
+    typeInAlert('   ')
+    pressReturnInAlert()
+    await overlaysSettled()
+
+    expect(dismissed).toBe(false)
+    expect(alertInput()).toBeInTheDocument()
+    expect(await placesOn('2026-10-28')).toEqual({ shacharit: 'בית יוסף' })
+  })
+
+  it('leaves a Return that confirms a composed word to the keyboard', async () => {
+    await db.days.put(day('2026-10-28', { prayers: { shacharit: 'minyan' }, places: { shacharit: 'בית יוסף' } }))
+    renderAt('/tabs/today')
+
+    await openPicker('שחרית', 'בית יוסף')
+    await openNewPlace()
+
+    let dismissed = false
+
+    document.addEventListener('ionAlertDidDismiss', () => (dismissed = true), { once: true })
+
+    typeInAlert('東京')
+    fireEvent.keyDown(alertInput(), { key: 'Enter', keyCode: 229 })
+    await overlaysSettled()
+
+    expect(dismissed).toBe(false)
     expect(await placesOn('2026-10-28')).toEqual({ shacharit: 'בית יוסף' })
   })
 

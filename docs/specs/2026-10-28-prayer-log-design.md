@@ -324,6 +324,17 @@ Decisions 74–81 are the redesign of issue #71, picked on impeccable's decision
     - Why: several buttons gave no sign of a tap until the result arrived, and the attendance buttons snapped (canon rule KR-10). The values follow the owner's motion standard, which replaced DESIGN.md's earlier 0.97.
 99. **Tabular digits only where numbers line up or change in place (added 2026-11-30, replaces DESIGN.md's earlier app-wide Tabular Rule; #104):** the ruled tables and the streak lines keep fixed-width digits. Everything else, such as the dates, the version line and לוח's day numbers, uses the font's own digits, as the rest of iOS does.
     - Why: fixed-width digits app-wide spaced out dates and pushed single numbers off-centre (canon rule TY-1). The owner picked tables and streak lines on 2026-11-30.
+100. **A day opened from the banner has a back button to היום (added 2026-12-01, extends 9, clarifies 28 and 84; #109):** a row in the banner opens its day with the forward slide, as a day opens from לוח. The day has a back button, "היום", that returns to today, and the edge swipe-back does the same, keeping the right 50px (84).
+    - Stepping to another day with a swipe, הקודם or הבא keeps the back button, which still returns to today, as on a day opened from מה למדתי (58).
+    - A past day reached by stepping back from today has no back button. It was paged in place, not opened, so its header stays as it was.
+    - Stepping forward to today, tapping the היום tab, or coming back on a new day (36) shows today with no back button, and the banner then opens a day with one again.
+    - The button has no fallback destination, so Ionic shows it only on a day that was opened from the banner.
+    - Why: a banner row replaced היום in place with nothing on screen leading back, so filling several missed days meant tab, row, tab, row. Found by the UX audit of 2026-11-30. The owner picked a back button on banner days only, on 2026-12-01.
+101. **Return saves a new place name (added 2026-12-01, extends 21; #110):** in "מקום חדש…", the keyboard's Return key saves the name and closes the alert, as שמירה does. The key reads as done (`enterkeyhint="done"`).
+    - Return on an empty or spaces-only name does nothing, and the alert stays open with the keyboard up. שמירה still closes on an empty name.
+    - Return during an IME composition only ends the composition. Safari can send that Return after the composition has ended, so the key that confirms a composed word (key code 229) is left to the keyboard too.
+    - The field doesn't offer autofill (`autocomplete="off"`), because no autofill value fits a place name.
+    - Why: Return did nothing, so שמירה had to be tapped. Found by the UX audit of 2026-11-30. The alert opens from the sheet that appears the first time a prayer is marked במניין (21), so a stray Return on an empty field would have closed it and meant starting over. iOS greys out a confirm key on an empty field. The owner picked "stays open" on 2026-12-01.
 
 ## Assumptions (accepted by the user)
 

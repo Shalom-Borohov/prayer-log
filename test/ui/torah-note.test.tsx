@@ -1,10 +1,10 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/data/db'
 import { freezeDate } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
 import { day } from '../helpers/days'
-import { buttonByLabel, ionField, ionInput } from '../helpers/ionic'
+import { buttonByLabel, ionField, ionInput, shownPage } from '../helpers/ionic'
 import { toasts } from '../helpers/overlays'
 import { currentPath, renderAt } from '../helpers/renderAt'
 
@@ -142,6 +142,6 @@ describe('the הערה note', () => {
     fireEvent.click(await screen.findByText('יום שלישי 27.10 לא מולא'))
 
     await waitFor(() => expect(currentPath()).toBe('/tabs/today/2026-10-27'))
-    await waitFor(() => expect(screen.getByLabelText('הערה')).toHaveValue('אתמול'))
+    await waitFor(() => expect(within(shownPage()).getByLabelText('הערה')).toHaveValue('אתמול'))
   })
 })

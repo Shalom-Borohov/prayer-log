@@ -2,8 +2,8 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { freezeDate } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
-import { buttonByLabel, ionElement } from '../helpers/ionic'
-import { currentPath, renderAt } from '../helpers/renderAt'
+import { buttonByLabel, ionElement, tabButton } from '../helpers/ionic'
+import { currentPath, pauseForRouting, renderAt } from '../helpers/renderAt'
 import { leaveAndComeBackAt } from '../helpers/visibility'
 
 const tuesdayEvening = new Date(2026, 9, 27, 21).getTime()
@@ -20,8 +20,6 @@ async function stepBackFromToday() {
   await waitFor(() => expect(currentPath()).toBe('/tabs/today/2026-10-27'))
 }
 
-const pauseForRouting = () => act(() => new Promise((resolve) => setTimeout(resolve, 100)))
-
 async function comeBackOnSettingsAndGoBack(settingsPath: string, comeBackAt: number, endsOn: string) {
   await pauseForRouting()
   fireEvent.click(await buttonByLabel('הגדרות'))
@@ -37,16 +35,6 @@ async function comeBackOnSettingsAndGoBack(settingsPath: string, comeBackAt: num
   await waitFor(() => expect(currentPath()).toBe(endsOn))
   await pauseForRouting()
   expect(currentPath()).toBe(endsOn)
-}
-
-const tabButton = (name: string) => {
-  const button = Array.from(document.querySelectorAll('ion-tab-button')).find((tab) => tab.textContent?.includes(name))
-
-  if (!button) {
-    throw new Error(`no tab ${name}`)
-  }
-
-  return button
 }
 
 describe('היום when the app comes back', () => {
