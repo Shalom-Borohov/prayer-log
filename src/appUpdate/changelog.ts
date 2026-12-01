@@ -2,6 +2,11 @@ import type { Release } from './releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.22.0',
+    features: ['יום שנפתח מהשורות בראש היום נפתח עם כפתור חזרה להיום', 'מקום חדש נשמר גם בלחיצה על סיום במקלדת'],
+    fixes: ['השורות בראש היום שוב מוזהבות'],
+  },
+  {
     version: '1.21.5',
     features: [],
     fixes: [

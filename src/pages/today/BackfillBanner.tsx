@@ -24,13 +24,13 @@ export function BackfillBanner({ records, today, onOpen }: BackfillBannerProps) 
       <IonList inset className="backfill">
         {reminders.map((reminder) => (
           <IonItem key={reminder.date} button detail onClick={() => onOpen(reminder.date)}>
-            <IonLabel>{reminderLabel(reminder)}</IonLabel>
+            <IonLabel color="primary">{reminderLabel(reminder)}</IonLabel>
           </IonItem>
         ))}
         <Expander open={backup !== null}>
           {backup && (
             <IonItem button detail={false} onClick={exportData}>
-              <IonLabel>{backupReminderLabel(backup)}</IonLabel>
+              <IonLabel color="primary">{backupReminderLabel(backup)}</IonLabel>
             </IonItem>
           )}
         </Expander>

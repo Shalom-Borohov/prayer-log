@@ -32,7 +32,11 @@ import './day.css'
 
 const SHELF_DAYS = 7
 
-const BACK_LABELS = { calendar: COMMON_COPY.calendar, stats: COMMON_COPY.learningLog }
+const BACK_LABELS: Record<Tab, string> = {
+  today: COMMON_COPY.today,
+  calendar: COMMON_COPY.calendar,
+  stats: COMMON_COPY.learningLog,
+}
 
 export function DayView({ date, today, tab }: { date: string; today: string; tab: Tab }) {
   const records = useAllDays()
@@ -49,6 +53,8 @@ export function DayView({ date, today, tab }: { date: string; today: string; tab
 
   const openDay = (target: string) => router.push(dayPath(tab, target, today), 'none', 'replace')
 
+  const openBackfillDay = (target: string) => router.push(dayPath('today', target, today))
+
   const period = {
     onPrevious: () => openDay(addDays(date, -1)),
     onNext: () => openDay(addDays(date, 1)),
@@ -61,11 +67,9 @@ export function DayView({ date, today, tab }: { date: string; today: string; tab
     <IonPage>
       <IonHeader className="leather-header">
         <IonToolbar>
-          {tab !== 'today' && (
-            <IonButtons slot="start">
-              <IonBackButton defaultHref={dayParentPath(tab)} text={BACK_LABELS[tab]} />
-            </IonButtons>
-          )}
+          <IonButtons slot="start">
+            <IonBackButton {...(tab !== 'today' && { defaultHref: dayParentPath(tab) })} text={BACK_LABELS[tab]} />
+          </IonButtons>
           <IonTitle>{title}</IonTitle>
           <SettingsButton tab={tab} />
         </IonToolbar>
@@ -78,7 +82,7 @@ export function DayView({ date, today, tab }: { date: string; today: string; tab
         <div ref={paneRef}>
           {records && dayStreaks && places && (
             <>
-              {tab === 'today' && date === today && <BackfillBanner records={records} today={today} onOpen={openDay} />}
+              {tab === 'today' && date === today && <BackfillBanner records={records} today={today} onOpen={openBackfillDay} />}
               <div className="inset-group">
                 {prayersForDay(date).map((prayer) => (
                   <PrayerRow
