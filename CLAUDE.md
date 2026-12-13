@@ -57,7 +57,7 @@ The code is split into layers, and imports go downward only: `pages` → `data` 
 - **`src/navigation/`**: path helpers, and two guards that `main.tsx` installs (spec decision 84). `edgeSwipe.ts` blocks iOS's own edge swipe within 20px of either edge unless the touch starts on a control; `tapGuard.ts` ignores taps while an Ionic page transition animates, for at most 1s.
 - **`src/reminder/`**, **`src/sw.ts`** and **`worker/`**: the evening reminder (spec decision 89).
   - The service worker is built with `injectManifest` from `src/sw.ts`. It keeps the prompt update flow and adds the `push` and `notificationclick` handlers. Its text comes from `src/sw/notification.ts`, and the tap opens היום through `src/sw/openToday.ts`.
-  - `useReminderSync` (in `Tabs`) sends the Worker one record whenever the subscription, time or today's completeness changes.
+  - `useReminderSync` (in `Tabs`) sends the Worker one record whenever the subscription, time or today's completeness changes. A failed sync is kept in `syncFailure.ts` (localStorage). הגדרות and the דיווח sheet show it (spec decision 102).
   - `worker/` is a Cloudflare Worker (cron every 15 minutes, KV `SUBS`) that shares `src/reminder/record.ts` and `src/domain/logicalDay.ts`. `worker/.dev.vars` holds the VAPID private key and is gitignored.
 - **`src/recovery/`**: an error boundary above `IonApp`, and a plain screen with no Ionic and no router that can still export and import a backup and apply a waiting update (spec decisions 32, 42, 43).
 - **`src/appUpdate/`**: the update bar, the "מה חדש" sheet and `changelog.ts`, rendered by `Tabs.tsx` and הגדרות (spec decisions 24, 25). `useAppUpdate` is shared with the recovery screen.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { feedbackLink } from '../../src/pages/settings/feedbackUrl'
 import type { PhoneState } from '../../src/pages/settings/phoneState'
+import { saveSyncFailure } from '../../src/reminder/syncFailure'
 
 const LINK_LIMIT = 4300
 const HEBREW_LETTER_IN_LINK = 6
@@ -95,5 +96,13 @@ describe('feedbackLink', () => {
 
     expect(isCut).toBe(true)
     expect(url.length).toBe(LINK_LIMIT)
+  })
+
+  it('adds why the reminder was last not saved, so a report carries it', () => {
+    saveSyncFailure({ step: 'network', detail: 'TypeError: Load failed' })
+
+    const { url } = feedbackLink('bug', 'אין תזכורת', PHONE)
+
+    expect(bodyOf(url)).toBe(`אין תזכורת${deviceDetails()}\nתזכורת: network · TypeError: Load failed`)
   })
 })

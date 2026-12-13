@@ -3,6 +3,7 @@ import { boolean, type InferOutput, object, safeParse } from 'valibot'
 import { createStoreSignal } from '../hooks/storeSignal'
 import { DEFAULT_REMINDER_TIME } from './config'
 import { reminderRecordSchema } from './record'
+import { clearSyncFailure } from './syncFailure'
 
 const SETTINGS_KEY = 'reminder-settings'
 
@@ -43,6 +44,10 @@ export function readReminderSettings(): ReminderSettings {
 }
 
 export function saveReminderSettings(settings: ReminderSettings) {
+  if (settings.enabled !== readReminderSettings().enabled) {
+    clearSyncFailure()
+  }
+
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
 
   if (!settings.enabled) {
@@ -53,6 +58,8 @@ export function saveReminderSettings(settings: ReminderSettings) {
 }
 
 export const readLastSent = () => localStorage.getItem(LAST_SENT_KEY)
+
+export const forgetLastSent = () => localStorage.removeItem(LAST_SENT_KEY)
 
 export const saveLastSent = (signature: string) => localStorage.setItem(LAST_SENT_KEY, signature)
 
