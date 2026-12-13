@@ -336,6 +336,16 @@ Decisions 74–81 are the redesign of issue #71, picked on impeccable's decision
     - The field doesn't offer autofill (`autocomplete="off"`), because no autofill value fits a place name.
     - Why: Return did nothing, so שמירה had to be tapped. Found by the UX audit of 2026-11-30. The alert opens from the sheet that appears the first time a prayer is marked במניין (21), so a stray Return on an empty field would have closed it and meant starting over. iOS greys out a confirm key on an empty field. The owner picked "stays open" on 2026-12-01.
 
+102. **הגדרות says when the reminder wasn't saved (added 2026-12-13, clarifies 89 and 92, extends 53, changes 41 for this note; #115):** when the phone fails to send its record to the Worker, the reminder's footer in הגדרות says "התזכורת לא נשמרה בשרת, ולכן ייתכן שלא תגיע. ננסה שוב בפתיחה הבאה." The footer also shows a short code naming the failing step, such as `network · TypeError: Load failed`, `server · 400` or `format · keys.p256dh`.
+    - A failure is one of these: the subscription doesn't fit the record's format, the request throws, the Worker answers with an error, or anything else in the sync throws. The code never includes the endpoint, the keys or any prayer data.
+    - The code repeats the browser's own error, such as `Load failed`, which decision 41 keeps off the screen. Here it is allowed because it sits after the app's own Hebrew sentence, and the cause can't be found without it.
+    - The last failure stays on the phone, outside the backup, like 89's switch and last record sent. So the note still shows after a relaunch until a send succeeds. A send that fails after the switch is turned off leaves nothing behind. Syncs run one after another, so an older, slower failure never replaces a newer success.
+    - The footer's change between the usual note and the failure note snaps. It changes at most once per sync, and 97 covers rows that come and go, not text that changes in place.
+    - The switch stays on, and the app tries again each time it comes to the front or goes back online. After a failure it always sends the record again, even when nothing in it changed. A successful send removes the note, and so does turning the switch off or on.
+    - The דיווח sheet adds the code as a line under מכשיר, so a report carries it.
+    - The Worker logs every push the push service refuses, with its status and answer, such as Apple's `reason`.
+    - Why: no reminder ever arrived. The Worker never received a record from the phone, and the app hid why. Decision 89 holds that a reminder that looks on but never notifies is worse than an honest one. The owner left the approach to me on 2026-12-13.
+
 ## Assumptions (accepted by the user)
 
 1. Stack: same as אימונים — React 19 + TypeScript + Vite, Ionic React in iOS mode, Dexie with persistent storage, `vite-plugin-pwa`, Vitest + Testing Library + fake-indexeddb, oxlint. Hebrew calendar via `@hebcal/core` (offline, no location).

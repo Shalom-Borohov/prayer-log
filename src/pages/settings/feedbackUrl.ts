@@ -1,3 +1,4 @@
+import { readSyncFailure } from '../../reminder/syncFailure'
 import { SETTINGS_COPY } from './copy'
 import { type PhoneState, phoneStateLines } from './phoneState'
 
@@ -23,8 +24,19 @@ function title(text: string): string {
   return chars.length > MAX_TITLE ? `${chars.slice(0, MAX_TITLE - 1).join('')}…` : first
 }
 
+function reminderFailureLines(): string[] {
+  const failure = readSyncFailure()
+
+  return failure ? [SETTINGS_COPY.reminderFailureLine(SETTINGS_COPY.reminderFailureCode(failure.step, failure.detail))] : []
+}
+
 function deviceLines(phone: PhoneState): string[] {
-  return [navigator.userAgent, SETTINGS_COPY.versionLine(__APP_VERSION__, __APP_BUILT_AT__), ...phoneStateLines(phone)]
+  return [
+    navigator.userAgent,
+    SETTINGS_COPY.versionLine(__APP_VERSION__, __APP_BUILT_AT__),
+    ...phoneStateLines(phone),
+    ...reminderFailureLines(),
+  ]
 }
 
 function issueUrl(kind: FeedbackKind, issueTitle: string, text: string, device: string[]): string {

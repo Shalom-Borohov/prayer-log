@@ -203,11 +203,13 @@ const tenPmInJerusalem = Date.UTC(2026, 10, 18, 20, 0)
 
 const quarterHour = 15 * 60 * 1000
 
-const pushService = (status: number) => vi.fn<typeof fetch>(async () => new Response(null, { status }))
+const pushService = (status: number, body: string | null = null) =>
+  vi.fn<typeof fetch>(async () => new Response(body, { status }))
 
 describe('reminder worker cron', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 
   async function subscribedEnv(record: Partial<typeof validRecord> = {}) {
@@ -273,6 +275,16 @@ describe('reminder worker cron', () => {
     await runCron(env, tenPmInJerusalem)
 
     expect(kv.entries.size).toBe(0)
+  })
+
+  it('logs what the push service answers when it refuses a push', async () => {
+    const { env } = await subscribedEnv()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    vi.stubGlobal('fetch', pushService(403, '{"reason":"BadJwtToken"}'))
+
+    await runCron(env, tenPmInJerusalem)
+
+    expect(warn).toHaveBeenCalledExactlyOnceWith('push refused', 403, '{"reason":"BadJwtToken"}')
   })
 
   it('retries on the next tick after the push service fails', async () => {

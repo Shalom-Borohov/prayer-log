@@ -4,6 +4,8 @@ const ENDPOINT = 'https://web.push.apple.com/test-endpoint'
 
 const NO_CONTENT = 204
 
+const OVERSIZED_KEY = 'k'.repeat(300)
+
 interface FakeSubscription {
   endpoint: string
   toJSON(): PushSubscriptionJSON
@@ -15,7 +17,7 @@ export function stubPush() {
 
   const subscription: FakeSubscription = {
     endpoint: ENDPOINT,
-    toJSON: () => ({ endpoint: ENDPOINT, expirationTime: null, keys: { p256dh: 'test-p256dh', auth: 'test-auth' } }),
+    toJSON: vi.fn(() => ({ endpoint: ENDPOINT, expirationTime: null, keys: { p256dh: 'test-p256dh', auth: 'test-auth' } })),
     unsubscribe: vi.fn(async () => {
       current = null
 
@@ -70,5 +72,14 @@ export function stubPush() {
     },
     failRequests: () => fetch.mockRejectedValue(new TypeError('Load failed')),
     answerRequests: () => fetch.mockImplementation(async () => new Response(null, { status: NO_CONTENT })),
+    answerRequestsWith: (status: number) => fetch.mockImplementation(async () => new Response(null, { status })),
+    malformedSubscription: () =>
+      vi.mocked(subscription.toJSON).mockReturnValue({
+        endpoint: ENDPOINT,
+        expirationTime: null,
+        keys: { p256dh: OVERSIZED_KEY, auth: 'test-auth' },
+      }),
+    failGettingSubscription: () =>
+      pushManager.getSubscription.mockRejectedValueOnce(new Error('getSubscription failed')),
   }
 }

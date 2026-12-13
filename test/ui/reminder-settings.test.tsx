@@ -2,6 +2,8 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { parse } from 'valibot'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { reminderRecordSchema } from '../../src/reminder/record'
+import { saveReminderSettings } from '../../src/reminder/reminderSettings'
+import { readSyncFailure } from '../../src/reminder/syncFailure'
 import { freezeDate } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
 import { animatedIn, expanderOf } from '../helpers/expanders'
@@ -9,12 +11,32 @@ import { expectInOrder, expectNamedSheet, ionChange, ionElement } from '../helpe
 import { toasts } from '../helpers/overlays'
 import { stubPush } from '../helpers/push'
 import { renderAt } from '../helpers/renderAt'
+import { leaveAndComeBackAt } from '../helpers/visibility'
 
 vi.mock('virtual:pwa-register/react', () => ({
   useRegisterSW: () => ({ needRefresh: [false, vi.fn()], updateServiceWorker: vi.fn() }),
 }))
 
 const SETTINGS = '/tabs/today/settings'
+
+const SLOW_FAILURE_MS = 100
+
+const failingLater = () =>
+  new Promise<Response>((_resolve, reject) => setTimeout(() => reject(new TypeError('Load failed')), SLOW_FAILURE_MS))
+
+const USUAL_NOTE = 'אם תפילה של היום עוד לא נרשמה, תגיע התראה בשעה שבחרת.'
+
+const NOT_SAVED = 'התזכורת לא נשמרה בשרת, ולכן ייתכן שלא תגיע. ננסה שוב בפתיחה הבאה.'
+
+async function notSavedFooter() {
+  const footer = (await screen.findByText(NOT_SAVED, { exact: false })).closest('ion-note')
+
+  if (!footer) {
+    throw new Error('no reminder footer')
+  }
+
+  return footer
+}
 
 const reminderToggle = () => screen.findByRole('switch', { name: 'תזכורת בערב' })
 
@@ -163,6 +185,115 @@ describe('the evening reminder setting', () => {
     fireEvent.click(await reminderToggle())
 
     await waitFor(() => expect(toasts()).toContain('הפעולה נכשלה'))
+  })
+
+  it('says the reminder was not saved, and why, when the request to the server fails', async () => {
+    const push = stubPush()
+
+    push.failRequests()
+    renderAt(SETTINGS)
+    await turnOn()
+
+    const footer = await notSavedFooter()
+
+    expect(footer).toHaveAttribute('role', 'status')
+    expect(footer).toHaveTextContent('network · TypeError: Load failed')
+    expect(await reminderToggle()).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('shows the server’s answer when it refuses the reminder', async () => {
+    const push = stubPush()
+
+    push.answerRequestsWith(400)
+    renderAt(SETTINGS)
+    await turnOn()
+
+    expect(await notSavedFooter()).toHaveTextContent('server · 400')
+  })
+
+  it('names the part of the subscription that is malformed, and sends nothing', async () => {
+    const push = stubPush()
+
+    push.malformedSubscription()
+    renderAt(SETTINGS)
+    await turnOn()
+
+    expect(await notSavedFooter()).toHaveTextContent('format · keys.p256dh')
+    expect(push.puts()).toHaveLength(0)
+  })
+
+  it('drops the note once a later try saves the reminder', async () => {
+    const push = stubPush()
+
+    push.failRequests()
+    renderAt(SETTINGS)
+    await turnOn()
+    await notSavedFooter()
+    push.answerRequests()
+    await leaveAndComeBackAt(new Date(2026, 9, 28, 9, 45).getTime())
+
+    expect(await screen.findByText(USUAL_NOTE)).toBeInTheDocument()
+    expect(screen.queryByText(NOT_SAVED, { exact: false })).not.toBeInTheDocument()
+  })
+
+  it('drops the note when the reminder is turned off', async () => {
+    const push = stubPush()
+
+    push.failRequests()
+    renderAt(SETTINGS)
+    await turnOn()
+    await notSavedFooter()
+    fireEvent.click(await reminderToggle())
+
+    expect(await screen.findByText(USUAL_NOTE)).toBeInTheDocument()
+    expect(screen.queryByText(NOT_SAVED, { exact: false })).not.toBeInTheDocument()
+  })
+
+  it('sends the same reminder again after a failed try, instead of trusting the earlier send', async () => {
+    const push = stubPush()
+
+    renderAt(SETTINGS)
+    await turnOn()
+    await waitFor(() => expect(push.puts()).toHaveLength(1))
+    push.failGettingSubscription()
+    await leaveAndComeBackAt(new Date(2026, 9, 28, 9, 40).getTime())
+
+    expect(await notSavedFooter()).toHaveTextContent('error · Error: getSubscription failed')
+
+    await leaveAndComeBackAt(new Date(2026, 9, 28, 9, 45).getTime())
+
+    await waitFor(() => expect(push.puts()).toHaveLength(2))
+    expect(await screen.findByText(USUAL_NOTE)).toBeInTheDocument()
+  })
+
+  it('keeps no failure from a send that fails after the reminder was turned off', async () => {
+    const push = stubPush()
+
+    push.fetch.mockImplementationOnce(() => failingLater())
+    renderAt(SETTINGS)
+    await turnOn()
+    await waitFor(() => expect(push.puts()).toHaveLength(1))
+    fireEvent.click(await reminderToggle())
+    await waitFor(() => expect(push.deletes()).toHaveLength(1))
+    await new Promise((resolve) => setTimeout(resolve, SLOW_FAILURE_MS * 2))
+
+    expect(readSyncFailure()).toBeNull()
+  })
+
+  it('lets a send that succeeds after a slower failed one have the last word', async () => {
+    const push = stubPush()
+
+    push.alreadySubscribed()
+    saveReminderSettings({ enabled: true, time: '22:00' })
+    push.fetch.mockImplementationOnce(() => failingLater())
+    renderAt(SETTINGS)
+    await waitFor(() => expect(push.puts()).toHaveLength(1))
+    window.dispatchEvent(new Event('online'))
+
+    await waitFor(() => expect(push.puts()).toHaveLength(2))
+    await new Promise((resolve) => setTimeout(resolve, SLOW_FAILURE_MS * 2))
+    expect(screen.getByText(USUAL_NOTE)).toBeInTheDocument()
+    expect(screen.queryByText(NOT_SAVED, { exact: false })).not.toBeInTheDocument()
   })
 
   it('goes back off and says where to allow notifications when they are refused', async () => {

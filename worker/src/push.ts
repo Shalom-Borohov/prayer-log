@@ -15,6 +15,12 @@ const REMINDER_TOPIC = 'evening'
 
 const SUBSCRIPTION_GONE_STATUSES = [404, 410]
 
+const PUSH_REFUSED_LOG = 'push refused'
+
+const UNREADABLE_ANSWER = '(answer unreadable)'
+
+const unreadableAnswer = () => UNREADABLE_ANSWER
+
 export type PushOutcome = 'sent' | 'gone' | 'failed'
 
 const reminderPayload = {
@@ -42,6 +48,8 @@ export async function sendReminder(
   if (response.ok) {
     return 'sent'
   }
+
+  console.warn(PUSH_REFUSED_LOG, response.status, await response.text().catch(unreadableAnswer))
 
   return SUBSCRIPTION_GONE_STATUSES.includes(response.status) ? 'gone' : 'failed'
 }

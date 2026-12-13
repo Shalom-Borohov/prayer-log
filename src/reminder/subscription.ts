@@ -1,6 +1,7 @@
 import { REMINDER_WORKER_URL, SUBSCRIPTION_PATH, VAPID_PUBLIC_KEY } from './config'
 import type { ReminderRecord } from './record'
 import { saveReminderSettings } from './reminderSettings'
+import { describeError, type SyncFailure } from './syncFailure'
 
 const SUBSCRIPTION_URL = `${REMINDER_WORKER_URL}${SUBSCRIPTION_PATH}`
 
@@ -10,7 +11,9 @@ function base64UrlBytes(base64Url: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(atob(base64), (char) => char.charCodeAt(0))
 }
 
-async function send(method: 'PUT' | 'DELETE', body: object): Promise<boolean> {
+export type SendResult = { ok: true } | { ok: false; failure: SyncFailure }
+
+async function send(method: 'PUT' | 'DELETE', body: object): Promise<SendResult> {
   try {
     const response = await fetch(SUBSCRIPTION_URL, {
       method,
@@ -18,9 +21,9 @@ async function send(method: 'PUT' | 'DELETE', body: object): Promise<boolean> {
       body: JSON.stringify(body),
     })
 
-    return response.ok
-  } catch {
-    return false
+    return response.ok ? { ok: true } : { ok: false, failure: { step: 'server', detail: String(response.status) } }
+  } catch (error) {
+    return { ok: false, failure: { step: 'network', detail: describeError(error) } }
   }
 }
 

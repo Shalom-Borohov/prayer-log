@@ -16,6 +16,7 @@ import { ROLLOVER_HOUR } from '../../domain/logicalDay'
 import { useToast } from '../../hooks/useToast'
 import { pushSupported, usePushRegistration } from '../../reminder/pushRegistration'
 import { saveReminderSettings, useReminderSettings } from '../../reminder/reminderSettings'
+import { type SyncFailure, useSyncFailure } from '../../reminder/syncFailure'
 import { disableReminder, enableReminder } from '../../reminder/subscription'
 import { nameSheet } from '../../sheets/sheetName'
 import { SETTINGS_COPY } from './copy'
@@ -41,9 +42,26 @@ const pickedTime = (picked: string | string[] | null | undefined) =>
 
 const isPermissionRefused = (error: unknown) => error instanceof Error && error.name === PERMISSION_REFUSED
 
+function ReminderFooter({ failure }: { failure: SyncFailure | null }) {
+  if (!pushSupported()) {
+    return SETTINGS_COPY.reminderNeedsHomeScreen
+  }
+
+  if (!failure) {
+    return SETTINGS_COPY.reminderNote
+  }
+
+  return (
+    <>
+      {SETTINGS_COPY.reminderNotSaved} <bdi dir="ltr" translate="no">{SETTINGS_COPY.reminderFailureCode(failure.step, failure.detail)}</bdi>
+    </>
+  )
+}
+
 export function ReminderSettings() {
   const registration = usePushRegistration()
   const { enabled, time } = useReminderSettings()
+  const failure = useSyncFailure()
   const [turningOn, setTurningOn] = useState(false)
   const { toast } = useToast()
 
@@ -109,8 +127,8 @@ export function ReminderSettings() {
           </IonItem>
         </Expander>
       </IonList>
-      <IonNote className="list-footer">
-        {pushSupported() ? SETTINGS_COPY.reminderNote : SETTINGS_COPY.reminderNeedsHomeScreen}
+      <IonNote className="list-footer" role="status">
+        <ReminderFooter failure={enabled ? failure : null} />
       </IonNote>
       <IonModal keepContentsMounted onWillPresent={nameSheet(SETTINGS_COPY.reminderTime)}>
         <IonDatetime
