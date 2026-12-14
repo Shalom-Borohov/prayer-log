@@ -204,7 +204,7 @@ Density is Operate-mode: one tap per prayer, one-handed, seconds at a time. Numb
 - One fixed leather hue per prayer, identical on every tab.
 - Gold leaf is the only completion mark; bare leather means prayed ביחידות; a dashed empty slot means unmarked.
 - The shelf repeats at three sizes as the system's single signature.
-- Frank Ruhl Libre bold for titles and row names only; the system font everywhere else.
+- Frank Ruhl Libre bold for titles, row names and the answers in סטטיסטיקה's בקצרה panel only; the system font everywhere else.
 - Flat colour only: no grain, texture or gradient.
 
 ## Colors
@@ -256,13 +256,14 @@ Spines use the display hue, so they lift in dark mode to stay visible on black. 
 ### Hierarchy
 - **Title** (Frank Ruhl Libre 700, Ionic's iOS toolbar title size, gold leaf on leather): screen titles היום, לוח, סטטיסטיקה, or the weekday for a past day, centred in the toolbar. There are no large titles. Every title in a leather header takes the same face, in the toolbar and on sheets (לימוד, דיווח, מה חדש), including the copy Ionic animates during a page transition.
 - **Row Title** (Frank Ruhl Libre 700, calc(21rem / 17), which is 21pt at the iPhone's default Text Size, line-height 1.5rem): the prayer names and תורה in day rows on היום.
+- **Fact Answer** (Frank Ruhl Libre 700, 1.0625rem, line-height 22px): the answers in the בקצרה panel on סטטיסטיקה.
 - **Body** (400 for row headers, 600 for values, 1.0625rem): ruled table cells, list items, month day numbers (500; 700 for today).
 - **Subhead** (400–600, 0.9375rem, line-height 1.4): the date line, attendance and switch button labels (500, 600 when picked), the Torah note field, shelf-row labels, empty-state body.
 - **Footnote** (400, 0.8125rem): streak lines, group labels above inset groups and tables, table column heads, list footers.
 - **Caption** (0.6875rem): weekday initials (600) and Hebrew day letters in the month grid, tab bar labels.
 
 ### Named Rules
-**The Title Page Rule.** Frank Ruhl Libre 700 sets only titles in a leather header and the row names on היום (`--title-face`). Every other word is SF at iOS text-style sizes. Labels above groups are sentence-case footnote in secondary label colour; no uppercase, no tracking.
+**The Title Page Rule.** Frank Ruhl Libre 700 sets only titles in a leather header, the row names on היום and the answers in the בקצרה panel (`--title-face`). Every other word is SF at iOS text-style sizes. Labels above groups are sentence-case footnote in secondary label colour; no uppercase, no tracking.
 
 **The Tabular Rule.** Tabular figures only where numbers line up or change in place: the ruled tables (`.ruled-table`) and the streak lines on היום. Everywhere else (dates, the version line, day numbers in the month grid) numbers use the font's own figures, as iOS does.
 
@@ -272,7 +273,7 @@ Single column, phone-first, RTL. Content sits on the grouped ground in inset gro
 
 Day rows are 12px/16px/14px padded with a 44px minimum top line: title and streak line on the leading side (at a streak of 0 the line is empty but keeps its height, so the title never moves), the mini shelf on the trailing side, then a full-width row of attendance buttons 10px below. Every interactive target is at least 44px, except that month cells can be about 43px wide on the narrowest phones, because seven must fit across. Where a control looks smaller, an invisible layer carries the tap area to 44px: the attendance buttons are 40px tall in a row with 2px above and below, and each one's tap layer reaches 2px past its top and bottom and 4px into the 8px gap on either side, so a tap anywhere across the row counts.
 
-The month grid is seven equal columns with 4px gaps inside one 14px-cornered cell, 8–12px inner padding, each day at least 62px tall. Statistics stack: period switch (השבוע, החודש, כל הזמנים; separate 40px capsule buttons with 8px gaps and subhead labels, the same form as the attendance control, as are the גמרא | משנה and באג / הצעה switches), trend columns, per-prayer table, Torah table, תפילין וטלית table, period shelves (not on כל הזמנים), streaks table, top to bottom with 24px between tables.
+The month grid is seven equal columns with 4px gaps inside one 14px-cornered cell, 8–12px inner padding, each day at least 62px tall. Statistics stack: period switch (השבוע, החודש, כל הזמנים; separate 40px capsule buttons with 8px gaps and subhead labels, the same form as the attendance control, as are the גמרא | משנה and באג / הצעה switches), the בקצרה panel (16px below the switch), trend columns, per-prayer table, Torah table, תפילין וטלית table, period shelves (not on כל הזמנים), streaks table, top to bottom with 24px between tables.
 
 Spacing steps observed: 2, 3, 4, 8, 12, 16, 20, 32px.
 
@@ -336,6 +337,9 @@ A page under סטטיסטיקה, entered from a disclosure row "מה למדתי"
 ### Ruled tables
 Hairline-ruled data tables in place of cards: cell background, 14px corners, 16px side margins, 11px×16px cell padding, 0.5px separators, no line under the last row. Row headers are start-aligned at 400; values are end-aligned at 600. Stats tables add footnote column heads in secondary colour, centre their numeric columns under those heads, and put a small gold-banded spine as the hue key before each prayer name. A cell that cannot apply (ק״ש for מנחה or מוסף) shows an en dash.
 
+### בקצרה panel
+One inset group directly under the period switch on סטטיסטיקה, 13px×16px padding, 6px between lines. Each line is a footnote label in secondary colour in a 3.25em column, the answer in the Fact Answer face in label colour, and a footnote detail in secondary colour with plain digits. No gold and no heading on screen. A line that doesn't fit moves its detail to a second line; an answer is cut with an ellipsis only when it is longer than a whole line.
+
 ### Inset groups
 iOS inset grouped lists: 16px margin, 14px corners, cell background, rows separated by 0.5px hairlines. Used for day rows, the Torah row, period shelves and Ionic inset lists (backfill banner, holiday list, settings, the מה למדתי list).
 
@@ -393,5 +397,5 @@ A row that appears or goes while it's on screen opens or closes in place: a one-
 - **Don't** mark a row's prayer with a coloured border along the row edge; hue lives in spines, the attendance buttons and the table key.
 - **Don't** use the habit-tracker idiom of green checkmarks, flames or heat grids for completion; completion is the gold spine. (The native checkbox in the Torah check is an input, not a completion badge.)
 - **Don't** give a prayer a colour other than its leather, or let one leather stand in for another.
-- **Don't** stack statistics into cards, or add charts beyond the trend columns; use the ruled tables and shelves.
-- **Don't** set anything but leather-header titles and the row names on היום in Frank Ruhl Libre, or add a third face or a custom type scale; everything else is SF at iOS text-style sizes.
+- **Don't** stack statistics into cards, or add charts beyond the trend columns; use the ruled tables, the shelves and the one בקצרה panel.
+- **Don't** set anything but leather-header titles, the row names on היום and the בקצרה answers in Frank Ruhl Libre, or add a third face or a custom type scale; everything else is SF at iOS text-style sizes.

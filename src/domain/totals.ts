@@ -63,15 +63,19 @@ export function periodRange(period: StatsPeriod, records: DayRecord[], today: st
   return period === 'month' ? monthRange(today) : allTimeRange(records, today)
 }
 
-export function periodTotals(records: DayRecord[], from: string, to: string, today: string): PeriodTotals {
-  const totals = emptyTotals()
+export function countedDays(records: DayRecord[], from: string, to: string, today: string): string[] {
   const start = trackingStart(records)
   if (start === null) {
-    return totals
+    return []
   }
 
+  return daysInRange(start > from ? start : from, to < today ? to : today)
+}
+
+export function periodTotals(records: DayRecord[], from: string, to: string, today: string): PeriodTotals {
+  const totals = emptyTotals()
   const byDate = new Map(records.map((day) => [day.date, day]))
-  for (const date of daysInRange(start > from ? start : from, to < today ? to : today)) {
+  for (const date of countedDays(records, from, to, today)) {
     const record = byDate.get(date)
     countDay(totals.torah, record?.torah)
     for (const item of wornItemsForDay(date)) {

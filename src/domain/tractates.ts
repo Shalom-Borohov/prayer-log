@@ -1,7 +1,7 @@
 import { TRACTATE_NAMES } from '../copy/learning'
 import type { LearningEntry } from './types'
 
-type TractateId = keyof typeof TRACTATE_NAMES
+export type TractateId = keyof typeof TRACTATE_NAMES
 
 export interface PlaceRange {
   first: number
