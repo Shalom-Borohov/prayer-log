@@ -685,7 +685,7 @@
       "One fixed leather hue per prayer, identical on every tab.",
       "Gold leaf is the only completion mark; bare leather means prayed ביחידות; a dashed empty slot means unmarked.",
       "The shelf repeats at three sizes as the system's single signature.",
-      "Frank Ruhl Libre bold for titles and row names only; the system font everywhere else.",
+      "Frank Ruhl Libre bold for titles, row names and the answers in סטטיסטיקה's בקצרה panel only; the system font everywhere else.",
       "Flat colour only: no grain, texture or gradient."
     ],
     "rules": [
@@ -706,7 +706,7 @@
       },
       {
         "name": "The Title Page Rule",
-        "body": "Frank Ruhl Libre 700 sets only titles in a leather header and the row names on היום (`--title-face`). Every other word is SF at iOS text-style sizes. Labels above groups are sentence-case footnote in secondary label colour; no uppercase, no tracking.",
+        "body": "Frank Ruhl Libre 700 sets only titles in a leather header, the row names on היום and the answers in the בקצרה panel (`--title-face`). Every other word is SF at iOS text-style sizes. Labels above groups are sentence-case footnote in secondary label colour; no uppercase, no tracking.",
         "section": "typography"
       },
       {
@@ -733,8 +733,8 @@
       "**Don't** mark a row's prayer with a coloured border along the row edge; hue lives in spines, the attendance buttons and the table key.",
       "**Don't** use the habit-tracker idiom of green checkmarks, flames or heat grids for completion; completion is the gold spine. (The native checkbox in the Torah check is an input, not a completion badge.)",
       "**Don't** give a prayer a colour other than its leather, or let one leather stand in for another.",
-      "**Don't** stack statistics into cards, or add charts beyond the trend columns; use the ruled tables and shelves.",
-      "**Don't** set anything but leather-header titles and the row names on היום in Frank Ruhl Libre, or add a third face or a custom type scale; everything else is SF at iOS text-style sizes."
+      "**Don't** stack statistics into cards, or add charts beyond the trend columns; use the ruled tables, the shelves and the one בקצרה panel.",
+      "**Don't** set anything but leather-header titles, the row names on היום and the בקצרה answers in Frank Ruhl Libre, or add a third face or a custom type scale; everything else is SF at iOS text-style sizes."
     ]
   }
 }

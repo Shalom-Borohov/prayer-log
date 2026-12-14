@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allTimeRange, monthRange, periodTotals, weekRange } from '../../src/domain/totals'
+import { allTimeRange, countedDays, monthRange, periodTotals, weekRange } from '../../src/domain/totals'
 import { allMinyan, day, days, tally } from '../helpers/days'
 
 describe('periodTotals', () => {
@@ -120,5 +120,21 @@ describe('allTimeRange', () => {
 
   it('is just today with no records', () => {
     expect(allTimeRange([], '2026-10-28')).toEqual({ from: '2026-10-28', to: '2026-10-28' })
+  })
+})
+
+describe('countedDays', () => {
+  it('is empty with no records', () => {
+    expect(countedDays([], '2026-10-25', '2026-10-31', '2026-10-28')).toEqual([])
+  })
+
+  it('runs from the first logged day to today inside the range', () => {
+    const records = [day('2026-10-26'), day('2026-10-30')]
+
+    expect(countedDays(records, '2026-10-25', '2026-10-31', '2026-10-28')).toEqual([
+      '2026-10-26',
+      '2026-10-27',
+      '2026-10-28',
+    ])
   })
 })

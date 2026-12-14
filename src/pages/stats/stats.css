@@ -168,3 +168,57 @@
 .trend-unmarked {
   border: 1px dashed var(--app-label-secondary);
 }
+
+.facts-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 6px;
+  margin: 16px 16px 0;
+  padding: 13px 16px;
+  list-style: none;
+}
+
+.fact,
+.fact-body {
+  display: flex;
+  align-items: baseline;
+  column-gap: 10px;
+  line-height: 22px;
+}
+
+.fact-label,
+.fact-detail {
+  font-size: 0.8125rem;
+  color: var(--app-label-secondary);
+}
+
+.fact-label {
+  flex: none;
+  inline-size: 3.25em;
+}
+
+.fact-body {
+  flex: 1;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+
+.fact-answer {
+  flex: 1 0 auto;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--title-face);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}

@@ -58,6 +58,14 @@ describe('what usage tracking never reads from a tap', () => {
     expect(document.querySelector('.trend-plot')).toHaveClass(NO_CAPTURE)
   })
 
+  it('the בקצרה panel in סטטיסטיקה, with its place names and learning', async () => {
+    const atPlace = { prayers: { shacharit: 'minyan' }, places: { shacharit: 'הגדול' } } as const
+    await db.days.bulkPut([day('2026-10-26', atPlace), day('2026-10-27', atPlace), day('2026-10-28', atPlace)])
+    renderAt('/tabs/stats')
+
+    expect(await screen.findByRole('list', { name: 'בקצרה' })).toHaveClass(NO_CAPTURE)
+  })
+
   it('the learning sheet\'s kinds and picker', async () => {
     renderAt('/tabs/today')
 

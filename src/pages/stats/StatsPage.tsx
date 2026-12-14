@@ -16,6 +16,7 @@ import { useAllDays } from '../../data/hooks'
 import { periodRange, type StatsPeriod } from '../../domain/totals'
 import { useToday } from '../../hooks/useToday'
 import { STATS_COPY } from './copy'
+import { StatsInsights } from './StatsInsights'
 import { PeriodShelves, PeriodTable, StreakTable } from './StatsTables'
 import { TrendChart } from './TrendChart'
 import './stats.css'
@@ -62,6 +63,7 @@ export function StatsPage() {
                 <IonLabel>{STATS_COPY.allTime}</IonLabel>
               </IonSegmentButton>
             </IonSegment>
+            <StatsInsights records={records} range={range} period={period} today={today} />
             <TrendChart records={records} range={range} period={period} today={today} />
             <PeriodTable records={records} range={range} today={today} />
             {period !== 'all' && <PeriodShelves records={records} range={range} today={today} />}
