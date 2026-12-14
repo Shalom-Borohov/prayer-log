@@ -7,6 +7,7 @@ import { attendancesFor } from '../../domain/prayersForDay'
 import { type SlotState, shelfLabel } from '../../domain/shelf'
 import type { Attendance, Prayer } from '../../domain/types'
 import { useSave } from '../../hooks/useSave'
+import { NO_CAPTURE_CLASS } from '../../usage/usageTracking'
 import { PlaceButton } from './PlaceButton'
 import { usePlacePicker } from './usePlacePicker'
 
@@ -61,7 +62,7 @@ export function PrayerRow({
               <PlaceButton prayer={prayer} place={place} onClick={() => pickPlace(place)} />
             )}
           </div>
-          {streak !== null && <p>{streakLabel(streak)}</p>}
+          {streak !== null && <p className={NO_CAPTURE_CLASS}>{streakLabel(streak)}</p>}
         </div>
         {slots && <Shelf slots={slots} label={shelfLabel(slots, prayer)} stamp />}
       </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { SlotState } from '../domain/shelf'
+import { NO_CAPTURE_CLASS } from '../usage/usageTracking'
 import './Shelf.css'
 
 interface ShelfProps {
@@ -19,7 +20,7 @@ export function Shelf({ slots, label, stamp = false }: ShelfProps) {
   }
 
   return (
-    <div className="shelf" role="img" aria-label={label}>
+    <div className={`shelf ${NO_CAPTURE_CLASS}`} role="img" aria-label={label}>
       {slots.map((slot, index) => (
         <i
           key={index}

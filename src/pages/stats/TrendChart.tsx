@@ -14,6 +14,7 @@ import { quarterEnd, quarterStart, yearStart } from '../../domain/logicalDay'
 import type { DateRange, StatsPeriod } from '../../domain/totals'
 import { trendBuckets, type TrendUnit, trendUnit } from '../../domain/trend'
 import type { DayRecord } from '../../domain/types'
+import { NO_CAPTURE_CLASS } from '../../usage/usageTracking'
 import { STATS_COPY } from './copy'
 
 const MAX_TICKS = 7
@@ -76,7 +77,7 @@ export function TrendChart({ records, range, period, today }: TrendChartProps) {
         {STATS_COPY.trendHeading[unit]}
       </h3>
       <div className="inset-group trend" role="group" aria-labelledby={headingId}>
-        <div className="trend-plot" role="img" aria-label={label}>
+        <div className={`trend-plot ${NO_CAPTURE_CLASS}`} role="img" aria-label={label}>
           {columns.map(({ start, minyan, other, total }) => (
             <span key={start} className="trend-slot">
               {total > 0 && (

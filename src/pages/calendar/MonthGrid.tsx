@@ -7,6 +7,7 @@ import { prayersForDay, wornItemsForDay } from '../../domain/prayersForDay'
 import { slotFor } from '../../domain/shelf'
 import { trackingStart, weekRange } from '../../domain/totals'
 import { type DayRecord, WORN_AT_PRAYER, WORN_ITEMS } from '../../domain/types'
+import { NO_CAPTURE_CLASS } from '../../usage/usageTracking'
 import { CALENDAR_COPY } from './copy'
 
 const withBreaksAfterMaqaf = (name: string) =>
@@ -57,7 +58,7 @@ export function MonthGrid({ month, today, records, holidayDates, onOpen }: Month
           <button
             key={date}
             type="button"
-            className={`month-day${date === today ? ' is-today' : ''}${holidayDates.has(date) ? ' is-holiday' : ''}`}
+            className={`month-day ${NO_CAPTURE_CLASS}${date === today ? ' is-today' : ''}${holidayDates.has(date) ? ' is-holiday' : ''}`}
             disabled={date > today}
             aria-current={date === today ? 'date' : undefined}
             aria-label={CALENDAR_COPY.dayCell(

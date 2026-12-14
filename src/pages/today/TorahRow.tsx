@@ -9,6 +9,7 @@ import { learningHints, startingEntry } from '../../domain/learningPlaces'
 import { type SlotState, shelfLabel } from '../../domain/shelf'
 import type { DayRecord, LearningEntry } from '../../domain/types'
 import { useSave } from '../../hooks/useSave'
+import { NO_CAPTURE_CLASS } from '../../usage/usageTracking'
 import { TODAY_COPY } from './copy'
 import { LearningRows } from './learning/LearningRows'
 import { type LearningTarget, LearningSheet } from './learning/LearningSheet'
@@ -55,7 +56,7 @@ export function TorahRow({ date, learned, note, entries, records, streak, slots 
         </button>
         <div className="day-row-title">
           <h2>{COMMON_COPY.learnedTorah}</h2>
-          <p>{streakLabel(streak)}</p>
+          <p className={NO_CAPTURE_CLASS}>{streakLabel(streak)}</p>
         </div>
         <Shelf slots={slots} label={shelfLabel(slots, 'torah')} stamp />
       </div>
@@ -67,7 +68,7 @@ export function TorahRow({ date, learned, note, entries, records, streak, slots 
       />
       <div className="torah-note-line">
         <IonInput
-          className="torah-note"
+          className={`torah-note ${NO_CAPTURE_CLASS}`}
           aria-label={TODAY_COPY.torahNote}
           placeholder={TODAY_COPY.torahNotePlaceholder}
           enterkeyhint="done"

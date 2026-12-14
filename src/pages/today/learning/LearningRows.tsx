@@ -2,6 +2,7 @@ import { IonIcon } from '@ionic/react'
 import { chevronBack } from 'ionicons/icons'
 import { learningLabel } from '../../../domain/learning'
 import type { LearningEntry } from '../../../domain/types'
+import { NO_CAPTURE_CLASS } from '../../../usage/usageTracking'
 import { TODAY_COPY } from '../copy'
 import './learning.css'
 
@@ -19,7 +20,7 @@ export function LearningRows({ entries, hints, onEdit, onHint }: LearningRowsPro
         <button
           key={`entry-${index}`}
           type="button"
-          className="learning-row learning-entry"
+          className={`learning-row learning-entry ${NO_CAPTURE_CLASS}`}
           onClick={() => onEdit(entry, index)}
         >
           <span className="learning-text">{learningLabel(entry)}</span>
@@ -30,7 +31,7 @@ export function LearningRows({ entries, hints, onEdit, onHint }: LearningRowsPro
         <button
           key={`hint-${index}`}
           type="button"
-          className="learning-row learning-hint"
+          className={`learning-row learning-hint ${NO_CAPTURE_CLASS}`}
           aria-label={TODAY_COPY.learningHint(learningLabel(hint))}
           onClick={() => onHint(hint)}
         >
