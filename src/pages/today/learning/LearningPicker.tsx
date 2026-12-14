@@ -11,6 +11,7 @@ import {
   placeRange,
 } from '../../../domain/tractates'
 import type { LearningEntry } from '../../../domain/types'
+import { NO_CAPTURE_CLASS } from '../../../usage/usageTracking'
 
 type PickedValue = string | number | undefined
 
@@ -47,7 +48,7 @@ export function LearningPicker({ draft, onChange }: LearningPickerProps) {
   const apply = (next: LearningEntry | null) => next && onChange(next)
 
   return (
-    <IonPicker className="learning-picker">
+    <IonPicker className={`learning-picker ${NO_CAPTURE_CLASS}`}>
       <IonPickerColumn
         aria-label={LEARNING_COPY.tractate}
         value={draft.tractate}

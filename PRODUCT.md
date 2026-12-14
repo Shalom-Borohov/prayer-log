@@ -29,7 +29,7 @@ Used for a few seconds at a time, usually right after a prayer, one-handed, on t
 ## Capabilities and Constraints
 
 - PWA with a native iOS look, hosted on GitHub Pages. The log has no backend; data in IndexedDB on the device, with export/import of a JSON backup file.
-- No prayer times (זמנים): they need a location. The one notification is an opt-in evening reminder (spec decision 89), sent by a small Cloudflare Worker because iOS web push needs a server. Only the push subscription, the reminder time and whether the day is complete leave the phone.
+- No prayer times (זמנים): they need a location. The one notification is an opt-in evening reminder (spec decision 89), sent by a small Cloudflare Worker because iOS web push needs a server. Only the push subscription, the reminder time and whether the day is complete leave the phone for it. Usage events go to PostHog (spec decision 103).
 - Hebrew UI, full RTL. Terms: שחרית, מנחה, ערבית, מוסף, במניין, ביחידות, ק״ש בלבד, למדתי תורה, מה למדתי, היום, לוח, סטטיסטיקה, רצף.
 - Day = calendar date that rolls over at 03:00. Friday-night ערבית counts as Friday.
 - מוסף on שבת, ראש חודש, יום טוב, חול המועד, ראש השנה and יום כיפור, by the Israel schedule.
@@ -50,7 +50,7 @@ Used for a few seconds at a time, usually right after a prayer, one-handed, on t
 1. Seconds to log: marking a prayer right after it is one tap.
 2. Native, not novel: iOS conventions over custom ones.
 3. The pattern at a glance: which prayers hold and which slip is visible without digging.
-4. Private by default: nothing leaves the device unless the owner exports it.
+4. Private by default: the log stays on the device unless the owner exports it. Besides the reminder's record, the one thing sent out is usage: which screens and controls were tapped and where, with their labels, to the owner's own PostHog project (spec decision 103). Attendance taps show which prayers were marked; learning, notes and day summaries are kept out.
 
 ## Accessibility & Inclusion
 

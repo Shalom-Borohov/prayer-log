@@ -2,6 +2,13 @@ import type { Release } from './releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.23.0',
+    features: [
+      'האפליקציה שולחת ל־PostHog אילו מסכים נפתחו, אילו כפתורים נלחצו ואיפה נגעת במסך, כדי לראות במה משתמשים ומה מפריע. הערות, ימים בלוח ולימוד לא נשלחים',
+    ],
+    fixes: [],
+  },
+  {
     version: '1.22.1',
     features: [],
     fixes: ['כשתזכורת הערב לא נשמרת, הגדרות אומר את זה'],

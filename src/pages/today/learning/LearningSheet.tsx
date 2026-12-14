@@ -22,6 +22,7 @@ import { type DayRecord, LEARNING_KINDS, type LearningEntry, type LearningKind }
 import { useSave } from '../../../hooks/useSave'
 import { HALF_SHEET } from '../../../sheets/halfSheet'
 import { nameSheet } from '../../../sheets/sheetName'
+import { NO_CAPTURE_CLASS } from '../../../usage/usageTracking'
 import { TODAY_COPY } from '../copy'
 import { LearningPicker } from './LearningPicker'
 
@@ -82,7 +83,7 @@ function LearningForm({ date, records, target, onClose }: LearningFormProps) {
       </IonHeader>
       <IonContent>
         <IonSegment
-          className="inset-segment"
+          className={`inset-segment ${NO_CAPTURE_CLASS}`}
           value={draft.kind}
           onIonChange={(event) =>
             isKind(event.detail.value) && setDraft(startingEntry(records, date, event.detail.value))

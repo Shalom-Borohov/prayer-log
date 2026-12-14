@@ -5,6 +5,7 @@ import { Expander } from '../../components/Expander'
 import { backfillReminders } from '../../domain/backfill'
 import { backupReminder } from '../../domain/backupReminder'
 import type { DayRecord } from '../../domain/types'
+import { NO_CAPTURE_CLASS } from '../../usage/usageTracking'
 import { backupReminderLabel, reminderLabel } from './reminderLabel'
 
 interface BackfillBannerProps {
@@ -24,7 +25,7 @@ export function BackfillBanner({ records, today, onOpen }: BackfillBannerProps) 
       <IonList inset className="backfill">
         {reminders.map((reminder) => (
           <IonItem key={reminder.date} button detail onClick={() => onOpen(reminder.date)}>
-            <IonLabel color="primary">{reminderLabel(reminder)}</IonLabel>
+            <IonLabel color="primary" className={NO_CAPTURE_CLASS}>{reminderLabel(reminder)}</IonLabel>
           </IonItem>
         ))}
         <Expander open={backup !== null}>

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-תפילות: a personal, offline-only iPhone PWA for logging each day's prayers (במניין / ביחידות / ק״ש בלבד), Torah learning, תפילין and טלית, with streaks and stats. Hebrew, RTL. There is no account, and the log has no server: all data lives in IndexedDB on the device, and a JSON backup file can be exported and imported. The one exception is the opt-in evening reminder (spec decision 89): a Cloudflare Worker in `worker/` holds the push subscription and sends the push.
+תפילות: a personal, offline-only iPhone PWA for logging each day's prayers (במניין / ביחידות / ק״ש בלבד), Torah learning, תפילין and טלית, with streaks and stats. Hebrew, RTL. There is no account, and the log has no server: all data lives in IndexedDB on the device, and a JSON backup file can be exported and imported. Two things leave the phone: the opt-in evening reminder (spec decision 89), for which a Cloudflare Worker in `worker/` holds the push subscription and sends the push, and usage events to PostHog (spec decision 103).
 
 ## Commands
 
@@ -59,6 +59,7 @@ The code is split into layers, and imports go downward only: `pages` → `data` 
   - The service worker is built with `injectManifest` from `src/sw.ts`. It keeps the prompt update flow and adds the `push` and `notificationclick` handlers. Its text comes from `src/sw/notification.ts`, and the tap opens היום through `src/sw/openToday.ts`.
   - `useReminderSync` (in `Tabs`) sends the Worker one record whenever the subscription, time or today's completeness changes. A failed sync is kept in `syncFailure.ts` (localStorage). הגדרות and the דיווח sheet show it (spec decision 102).
   - `worker/` is a Cloudflare Worker (cron every 15 minutes, KV `SUBS`) that shares `src/reminder/record.ts` and `src/domain/logicalDay.ts`. `worker/.dev.vars` holds the VAPID private key and is gitignored.
+- **`src/usage/`**: usage tracking with PostHog (spec decision 103), started from `main.tsx` and off unless the build has `VITE_POSTHOG_TOKEN` (set only by `deploy.yml`). `scrubEvent.ts` removes digits and all but a short list of attributes from every event, and `controlNames.ts` names the Ionic controls PostHog can't read. Pages and `components/Shelf` import `NO_CAPTURE_CLASS` from it: a new place that shows typed text, learning or a summary of a day's marks needs it, since Hebrew-letter numbers survive the scrub and PostHog also reports taps and swipes on plain elements.
 - **`src/recovery/`**: an error boundary above `IonApp`, and a plain screen with no Ionic and no router that can still export and import a backup and apply a waiting update (spec decisions 32, 42, 43).
 - **`src/appUpdate/`**: the update bar, the "מה חדש" sheet and `changelog.ts`, rendered by `Tabs.tsx` and הגדרות (spec decisions 24, 25). `useAppUpdate` is shared with the recovery screen.
   - `registerType: 'prompt'`, so a new service worker waits until the user taps "עדכון" (`UpdateBar`, through `useRegisterSW`).
