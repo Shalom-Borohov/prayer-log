@@ -26,7 +26,6 @@ CI (`.github/workflows/ci.yml`) runs lint, test and build on PRs. `deploy.yml` d
 - `docs/specs/2026-10-28-prayer-log-design.md`: numbered product decisions and assumptions.
   - New behaviour is added there as a new numbered decision: "(added YYYY-MM-DD, extends/clarifies N)".
   - Check it before changing any status, streak, count or navigation rule.
-- `DESIGN.md`: the visual system, "The Beit Midrash Shelf". When a visual change alters what it describes, update it too.
 - `PRODUCT.md`: product principles. Logging a prayer is one tap, and the app follows native iOS conventions.
 
 ## Architecture
@@ -52,7 +51,7 @@ The code is split into layers, and imports go downward only: `pages` → `data` 
 - **`src/copy/`** and each page's `copy.ts`: every user-visible string is an `as const` copy constant. Strings with values are functions. Don't inline Hebrew text in components.
 - **UI**: Ionic React in iOS mode.
   - Overlays use the hooks (`useIonActionSheet`, `useIonAlert`, `useIonToast`).
-  - Styling is plain CSS with tokens in `theme.css`. On marks, gold means only done (a prayer במניין, a day of learning or a checked round check; `DESIGN.md`, The Gold Means Minyan Rule). The shell and the accents listed under Colors in `DESIGN.md`, such as the backfill banner and holiday dates in לוח, use it too.
+  - Styling is plain CSS with tokens in `theme.css`.
   - The page `body` is leather, and `index.html` has a static `.status-bar-strip` (styled in `leather-header.css`). iOS 26 colours the installed app's status bar from these, not from `theme-color` (spec decision 20), so keep both. Don't give the strip `pointer-events: none`: Safari then skips it and hazes the top of the header.
 - **`src/navigation/`**: path helpers, and two guards that `main.tsx` installs (spec decision 84). `edgeSwipe.ts` blocks iOS's own edge swipe within 20px of either edge unless the touch starts on a control; `tapGuard.ts` ignores taps while an Ionic page transition animates, for at most 1s.
 - **`src/reminder/`**, **`src/sw.ts`** and **`worker/`**: the evening reminder (spec decision 89).
