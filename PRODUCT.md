@@ -37,7 +37,6 @@ Used for a few seconds at a time, usually right after a prayer, one-handed, on t
 
 - Name: תפילות. Repo: `prayer-log`.
 - Voice: factual. Numbers and plain labels, no praise and no guilt. It's a private log, not a coach.
-- Must look and feel like a native iPhone app.
 
 ## Evidence on Hand
 

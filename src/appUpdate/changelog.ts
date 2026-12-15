@@ -2,6 +2,11 @@ import type { Release } from './releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.24.1',
+    features: [],
+    fixes: ['אפשר להגדיל את המסך בצביטה בשתי אצבעות'],
+  },
+  {
     version: '1.24.0',
     features: ['סטטיסטיקה פותח בשורות קצרות: איפה התפללתי הכי הרבה, באיזו תפילה וכמה למדתי'],
     fixes: [],
