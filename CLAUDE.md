@@ -26,7 +26,7 @@ CI (`.github/workflows/ci.yml`) runs lint, test and build on PRs. `deploy.yml` d
 - `docs/specs/2026-10-28-prayer-log-design.md`: numbered product decisions and assumptions.
   - New behaviour is added there as a new numbered decision: "(added YYYY-MM-DD, extends/clarifies N)".
   - Check it before changing any status, streak, count or navigation rule.
-- `DESIGN.md` and `.impeccable/` (`design.json`, `surfaces/`): the visual system, "The Beit Midrash Shelf". When a visual change alters what they describe, update them too.
+- `DESIGN.md`: the visual system, "The Beit Midrash Shelf". When a visual change alters what it describes, update it too.
 - `PRODUCT.md`: product principles. Logging a prayer is one tap, and the app follows native iOS conventions.
 
 ## Architecture
