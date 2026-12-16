@@ -1,7 +1,7 @@
 import { learningPlace } from './learning'
 import { DAYS_PER_WEEK, parseIsoDate } from './logicalDay'
 import { prayersForDay } from './prayersForDay'
-import { countedDays, type DateRange, periodTotals } from './totals'
+import { countedDays, countedPrayers, type DateRange, periodTotals } from './totals'
 import type { TractateId } from './tractates'
 import { type DayRecord, type LearningEntry, type PeriodTotals, type Prayer, PRAYERS } from './types'
 
@@ -67,14 +67,18 @@ function leaders<Key>(tallies: [Key, MinyanTally][], compare: CompareTallies): L
   return { keys: tallies.filter(([, tally]) => compare(tally, best) === 0).map(([key]) => key), best }
 }
 
-function weekdayInsight(dates: string[], byDate: Map<string, DayRecord>): WeekdayInsight | null {
+function weekdayInsight(dates: string[], byDate: Map<string, DayRecord>, today: string): WeekdayInsight | null {
   const weekdays = Array.from({ length: DAYS_PER_WEEK }, () => ({ days: 0, minyan: 0, total: 0 }))
   for (const date of dates) {
     const weekday = weekdays[parseIsoDate(date).getDay()]
-    const prayers = prayersForDay(date)
+    const record = byDate.get(date)
+    const prayers = countedPrayers(date, record, today)
+    if (prayers.length === 0) {
+      continue
+    }
     weekday.days += 1
     weekday.total += prayers.length
-    weekday.minyan += prayers.filter((prayer) => byDate.get(date)?.prayers[prayer] === 'minyan').length
+    weekday.minyan += prayers.filter((prayer) => record?.prayers[prayer] === 'minyan').length
   }
 
   if (weekdays.some((weekday) => weekday.days < MIN_DAYS_PER_WEEKDAY)) {
@@ -155,7 +159,7 @@ export function periodInsights(records: DayRecord[], range: DateRange, today: st
   return {
     place: placeInsight(latestFirst, totals.prayers.minyan),
     prayer: prayerInsight(totals),
-    weekday: weekdayInsight(dates, byDate),
+    weekday: weekdayInsight(dates, byDate, today),
     learning: learningInsight(latestFirst),
   }
 }

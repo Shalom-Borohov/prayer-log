@@ -1,46 +1,54 @@
 import type { ReactNode } from 'react'
 import { Shelf } from '../../components/Shelf'
 import { COMMON_COPY } from '../../copy/common'
-import { setPrayer } from '../../data/repo'
+import { restorePrayer, setPrayer } from '../../data/repo'
 import { streakLabel } from '../../domain/format'
 import { attendancesFor } from '../../domain/prayersForDay'
 import { type SlotState, shelfLabel } from '../../domain/shelf'
-import type { Attendance, Prayer } from '../../domain/types'
+import type { Attendance, DayRecord, Prayer } from '../../domain/types'
 import { useSave } from '../../hooks/useSave'
+import type { OfferUndo } from '../../hooks/useToast'
 import { NO_CAPTURE_CLASS } from '../../usage/usageTracking'
+import { TODAY_COPY } from './copy'
 import { PlaceButton } from './PlaceButton'
 import { usePlacePicker } from './usePlacePicker'
 
 interface PrayerRowProps {
   date: string
   prayer: Prayer
-  attendance: Attendance | undefined
-  place: string | undefined
+  record: DayRecord | undefined
   rememberedPlace: string | undefined
   knownPlaces: string[]
   streak: number | null
   slots: SlotState[] | null
+  offerUndo: OfferUndo
   children?: ReactNode
 }
 
 export function PrayerRow({
   date,
   prayer,
-  attendance,
-  place,
+  record,
   rememberedPlace,
   knownPlaces,
   streak,
   slots,
+  offerUndo,
   children,
 }: PrayerRowProps) {
   const label = COMMON_COPY.prayers[prayer]
+  const attendance = record?.prayers[prayer]
+  const place = record?.places?.[prayer]
   const pickPlace = usePlacePicker(date, prayer, knownPlaces)
   const save = useSave()
 
   async function mark(option: Attendance) {
     if (attendance === option) {
-      await save(setPrayer(date, prayer, null))
+      const cleared = await save(setPrayer(date, prayer, null))
+
+      if (cleared && record) {
+        offerUndo(TODAY_COPY.prayerCleared(label), () => void save(restorePrayer(record, prayer)))
+      }
 
       return
     }

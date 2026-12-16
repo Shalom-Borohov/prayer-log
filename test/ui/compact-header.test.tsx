@@ -11,7 +11,7 @@ describe('the compact header', () => {
 
   it.each([
     ['/tabs/today', 'היום', 'יום רביעי · י״ז בחשון · וירא · 28.10'],
-    ['/tabs/today/2026-10-27', 'יום שלישי', 'יום שלישי · ט״ז בחשון · וירא · 27.10'],
+    ['/tabs/today/2026-10-27', 'יום שלישי', 'ט״ז בחשון · וירא · 27.10'],
     ['/tabs/calendar', 'לוח', 'אוקטובר 2026'],
     ['/tabs/stats', 'סטטיסטיקה', null],
   ])('on %s shows the title once, in the bar, with no large title', async (path, title, subtitle) => {

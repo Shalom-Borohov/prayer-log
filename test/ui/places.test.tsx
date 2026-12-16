@@ -184,7 +184,7 @@ describe('בית כנסת', () => {
     await openPicker('מנחה', 'אוהל משה')
 
     expect(sheetHeader()).toBe('בית כנסת · מנחה')
-    expect(sheetButtons()).toEqual(['אוהל משה', 'בית יוסף', 'מקום חדש…', 'ללא מקום', 'ביטול'])
+    expect(sheetButtons()).toEqual(['אוהל משה', 'בית יוסף', 'מקום חדש…', 'שינוי שם…', 'ללא מקום', 'ביטול'])
     expect(sheetButton('אוהל משה')).toHaveClass('action-sheet-selected')
 
     clickSheetButton('בית יוסף')

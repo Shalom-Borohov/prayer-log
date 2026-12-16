@@ -81,7 +81,7 @@ describe('periodInsights', () => {
       expect(periodInsights(records, KISLEV_WEEK, KISLEV_SHABBAT).prayer).toEqual({
         prayers: ['shacharit'],
         minyan: 4,
-        total: 7,
+        total: 6,
       })
     })
 
@@ -142,7 +142,7 @@ describe('periodInsights', () => {
         }),
       )
 
-      expect(periodInsights(records, ALL_TIME, NOVEMBER_28).weekday).toEqual({ weekdays: [6], minyan: 8, total: 16 })
+      expect(periodInsights(records, ALL_TIME, NOVEMBER_28).weekday).toEqual({ weekdays: [6], minyan: 8, total: 14 })
     })
 
     it('shows weekdays with equal shares together, adding up their numbers', () => {
@@ -163,13 +163,17 @@ describe('periodInsights', () => {
       })
     })
 
-    it('counts the prayers not yet marked today', () => {
-      const records = fullAttendance('2026-11-01', '2026-11-27')
+    it('counts today only once one of its prayers is marked, and only its marked prayers', () => {
+      const throughYesterday = fullAttendance('2026-11-01', '2026-11-27')
+
+      expect(periodInsights(throughYesterday, ALL_TIME, NOVEMBER_28).weekday).toBeNull()
+
+      const records = [...throughYesterday, day(NOVEMBER_28, { prayers: { shacharit: 'minyan' } })]
 
       expect(periodInsights(records, ALL_TIME, NOVEMBER_28).weekday).toEqual({
-        weekdays: [0, 1, 2, 3, 4, 5],
-        minyan: 74,
-        total: 74,
+        weekdays: [0, 1, 2, 3, 4, 5, 6],
+        minyan: 87,
+        total: 87,
       })
     })
 

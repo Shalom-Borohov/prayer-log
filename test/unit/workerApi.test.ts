@@ -235,6 +235,17 @@ describe('reminder worker cron', () => {
     expect(new Headers(init?.headers).get('Urgency')).toBe('high')
   })
 
+  it('lets a push sent near 03:00 expire when the logical day ends', async () => {
+    const { env } = await subscribedEnv({ time: '02:45' })
+    const sendPush = pushService(201)
+    vi.stubGlobal('fetch', sendPush)
+
+    await runCron(env, Date.UTC(2026, 10, 19, 0, 45))
+
+    const [, init] = sendPush.mock.calls[0]
+    expect(new Headers(init?.headers).get('TTL')).toBe('900')
+  })
+
   it('pushes its own text and a link to היום, for when the service worker doesn’t run', async () => {
     const { env } = await subscribedEnv()
     vi.stubGlobal('fetch', pushService(201))

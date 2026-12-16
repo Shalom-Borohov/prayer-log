@@ -222,6 +222,14 @@ describe('repo', () => {
     expect(await allDays()).toStrictEqual([{ date: '2026-10-28', prayers: {}, torah: true }])
   })
 
+  it('deleting the last entry of a day stored unticked leaves למדתי ticked, as it showed', async () => {
+    await addLearning('2026-10-28', gemara('shabbat', 12))
+    await setTorah('2026-10-28', false)
+    await removeLearning('2026-10-28', 0)
+
+    expect(await allDays()).toStrictEqual([{ date: '2026-10-28', prayers: {}, torah: true }])
+  })
+
   it('unticking למדתי keeps the learning entries and the day', async () => {
     await addLearning('2026-10-28', gemara('shabbat', 12))
     await setTorah('2026-10-28', false)

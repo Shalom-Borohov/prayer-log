@@ -1,4 +1,4 @@
-import { fireEvent } from '@testing-library/react'
+import { fireEvent, waitFor } from '@testing-library/react'
 
 export const overlaysSettled = () => new Promise((resolve) => setTimeout(resolve, 50))
 
@@ -55,6 +55,8 @@ export const alertHeader = () => last('ion-alert .alert-title').textContent
 
 export const alertMessage = () => last('ion-alert .alert-message').textContent
 
+export const alertButtons = () => buttonTexts('ion-alert', '.alert-button')
+
 export const alertInput = () => last('ion-alert input')
 
 export const typeInAlert = (value: string) => fireEvent.input(alertInput(), { target: { value } })
@@ -62,3 +64,18 @@ export const typeInAlert = (value: string) => fireEvent.input(alertInput(), { ta
 export const clickAlertButton = (text: string) => fireEvent.click(buttonIn('ion-alert', '.alert-button', text))
 
 export const toasts = () => Array.from(document.querySelectorAll('ion-toast'), (toast) => toast.message)
+
+export async function clickToastButton(text: string) {
+  const button = await waitFor(() => {
+    const buttons = last('ion-toast').shadowRoot?.querySelectorAll('.toast-button')
+    const match = buttons && Array.from(buttons).find((element) => element.textContent?.trim() === text)
+
+    if (!match) {
+      throw new Error(`no toast button ${text}`)
+    }
+
+    return match
+  })
+
+  fireEvent.click(button)
+}

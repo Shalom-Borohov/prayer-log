@@ -35,6 +35,13 @@ describe('reminderDue', () => {
     expect(reminderDue(afterMidnight, Date.UTC(2026, 10, 18, 10, 30))).toBeNull()
   })
 
+  it('sends a 02:45 reminder at 02:45 and stops at 03:00, when the day ends', () => {
+    const lastQuarter = reminder({ time: '02:45' })
+
+    expect(reminderDue(lastQuarter, Date.UTC(2026, 10, 19, 0, 45))).toBe('2026-11-18')
+    expect(reminderDue(lastQuarter, Date.UTC(2026, 10, 19, 1, 0))).toBeNull()
+  })
+
   it('stays due across midnight for a late evening time', () => {
     expect(reminderDue(reminder({ time: '23:30' }), Date.UTC(2026, 10, 18, 22, 15))).toBe('2026-11-18')
   })

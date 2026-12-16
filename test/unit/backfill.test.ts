@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { backfillReminders, blankEveMaariv, emptyRecentDays } from '../../src/domain/backfill'
 import { allMinyan, day, days } from '../helpers/days'
+import { gemara } from '../helpers/learning'
 
 const today = '2026-10-28'
 
@@ -31,6 +32,10 @@ describe('emptyRecentDays', () => {
     ]
 
     expect(emptyRecentDays(records, today)).toEqual(['2026-10-22', '2026-10-23', '2026-10-26'])
+  })
+
+  it('does not list a day with only learning entries', () => {
+    expect(emptyRecentDays([day('2026-10-27', { learning: [gemara('berakhot', 2)] })], today)).toEqual([])
   })
 
   it('does not list a day with only תפילין or טלית marked', () => {

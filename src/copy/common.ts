@@ -1,4 +1,4 @@
-import type { Attendance, DayTally, Prayer, WornItem } from '../domain/types'
+import type { Attendance, Prayer, WornItem } from '../domain/types'
 
 const PRAYER_NAMES = {
   shacharit: 'שחרית',
@@ -15,6 +15,7 @@ export const COMMON_COPY = {
   stats: 'סטטיסטיקה',
   settings: 'הגדרות',
   cancel: 'ביטול',
+  restore: 'החזרה',
   close: 'סגירה',
   sheetHandle: 'שינוי גודל החלונית',
   ok: 'אישור',
@@ -44,5 +45,5 @@ export const COMMON_COPY = {
   prayerMark: (prayer: string, attendance: string) => `${prayer} ${attendance}`,
   atPlace: (mark: string, place: string) => `${mark} (${place})`,
   outOf: (done: number, total: number) => `${done} מתוך ${total}`,
-  daysOutOf: ({ days, total }: DayTally) => `${days} מתוך ${total}`,
+  nothingCounted: '–',
 } as const

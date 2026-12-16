@@ -1,5 +1,6 @@
 import { IonItem } from '@ionic/react'
 import { useId } from 'react'
+import { CountOf } from '../../components/CountOf'
 import { Shelf } from '../../components/Shelf'
 import { COMMON_COPY } from '../../copy/common'
 import { hasLearningLog } from '../../domain/learningLog'
@@ -35,34 +36,39 @@ export function PeriodTable({ records, range, today }: PeriodProps) {
   const torahHeadingId = `${headingId}-torah`
   const wornHeadingId = `${headingId}-worn`
   const totals = periodTotals(records, range.from, range.to, today)
+  const countedPrayers = PRAYERS.filter((prayer) => totals.perPrayer[prayer].total > 0)
 
   return (
     <>
       <h3 className="group-label" id={headingId}>
         {STATS_COPY.byPrayer}
       </h3>
-      <table className="ruled-table stats-table" aria-labelledby={headingId}>
-        <thead>
-          <tr>
-            <td />
-            <th scope="col">{COMMON_COPY.attendance.minyan}</th>
-            <th scope="col">{COMMON_COPY.attendance.alone}</th>
-            <th scope="col">{STATS_COPY.shemaColumn}</th>
-            <th scope="col">{STATS_COPY.totalColumn}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {PRAYERS.filter((prayer) => totals.perPrayer[prayer].total > 0).map((prayer) => (
-            <tr key={prayer}>
-              <RowHeader hue={prayer} />
-              <td>{totals.perPrayer[prayer].minyan}</td>
-              <td>{totals.perPrayer[prayer].alone}</td>
-              <td>{isShemaPrayer(prayer) ? totals.perPrayer[prayer].shema : STATS_COPY.notApplicable}</td>
-              <td>{totals.perPrayer[prayer].total}</td>
+      {countedPrayers.length === 0 ? (
+        <p className="period-empty">{COMMON_COPY.noData}</p>
+      ) : (
+        <table className="ruled-table stats-table" aria-labelledby={headingId}>
+          <thead>
+            <tr>
+              <td />
+              <th scope="col">{COMMON_COPY.attendance.minyan}</th>
+              <th scope="col">{COMMON_COPY.attendance.alone}</th>
+              <th scope="col">{STATS_COPY.shemaColumn}</th>
+              <th scope="col">{STATS_COPY.totalColumn}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {countedPrayers.map((prayer) => (
+              <tr key={prayer}>
+                <RowHeader hue={prayer} />
+                <td>{totals.perPrayer[prayer].minyan}</td>
+                <td>{totals.perPrayer[prayer].alone}</td>
+                <td>{isShemaPrayer(prayer) ? totals.perPrayer[prayer].shema : STATS_COPY.notApplicable}</td>
+                <td>{totals.perPrayer[prayer].total}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <h3 className="group-label" id={torahHeadingId}>
         {COMMON_COPY.torah}
       </h3>
@@ -70,7 +76,9 @@ export function PeriodTable({ records, range, today }: PeriodProps) {
         <tbody>
           <tr>
             <th scope="row">{STATS_COPY.learningDays}</th>
-            <td>{COMMON_COPY.daysOutOf(totals.torah)}</td>
+            <td>
+              <CountOf done={totals.torah.days} total={totals.torah.total} />
+            </td>
           </tr>
           {hasLearningLog(records, today) && (
             <tr>
@@ -91,7 +99,9 @@ export function PeriodTable({ records, range, today }: PeriodProps) {
           {WORN_ITEMS.map((item) => (
             <tr key={item}>
               <th scope="row">{COMMON_COPY.worn[item]}</th>
-              <td>{COMMON_COPY.daysOutOf(totals[item])}</td>
+              <td>
+                <CountOf done={totals[item].days} total={totals[item].total} />
+              </td>
             </tr>
           ))}
         </tbody>

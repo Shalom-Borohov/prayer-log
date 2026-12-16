@@ -3,12 +3,13 @@ import { add, checkmark } from 'ionicons/icons'
 import { useState } from 'react'
 import { Shelf } from '../../components/Shelf'
 import { COMMON_COPY } from '../../copy/common'
-import { setTorah, setTorahNote } from '../../data/repo'
+import { insertLearning, setTorah, setTorahNote } from '../../data/repo'
 import { streakLabel } from '../../domain/format'
 import { learningHints, startingEntry } from '../../domain/learningPlaces'
 import { type SlotState, shelfLabel } from '../../domain/shelf'
 import type { DayRecord, LearningEntry } from '../../domain/types'
 import { useSave } from '../../hooks/useSave'
+import { type OfferUndo, useToast } from '../../hooks/useToast'
 import { NO_CAPTURE_CLASS } from '../../usage/usageTracking'
 import { TODAY_COPY } from './copy'
 import { LearningRows } from './learning/LearningRows'
@@ -22,6 +23,7 @@ interface TorahRowProps {
   records: DayRecord[]
   streak: number
   slots: SlotState[]
+  offerUndo: OfferUndo
 }
 
 interface SheetState {
@@ -29,8 +31,10 @@ interface SheetState {
   open: boolean
 }
 
-export function TorahRow({ date, learned, note, entries, records, streak, slots }: TorahRowProps) {
+export function TorahRow({ date, learned, note, entries, records, streak, slots, offerUndo }: TorahRowProps) {
   const save = useSave()
+  const { toast } = useToast()
+  const hasEntries = Boolean(entries?.length)
   const [typed, setTyped] = useState<string | null>(null)
   const [sheet, setSheet] = useState<SheetState>({ target: null, open: false })
 
@@ -49,8 +53,9 @@ export function TorahRow({ date, learned, note, entries, records, streak, slots 
           role="checkbox"
           className="check-button torah-check"
           aria-checked={learned}
+          aria-disabled={hasEntries}
           aria-label={COMMON_COPY.learnedTorah}
-          onClick={() => save(setTorah(date, !learned))}
+          onClick={() => (hasEntries ? toast(TODAY_COPY.learningKeepsTick) : save(setTorah(date, !learned)))}
         >
           <span className="round-check">{learned && <IonIcon icon={checkmark} aria-hidden="true" />}</span>
         </button>
@@ -92,6 +97,9 @@ export function TorahRow({ date, learned, note, entries, records, streak, slots 
         isOpen={sheet.open}
         onClose={() => setSheet((current) => ({ ...current, open: false }))}
         onDismissed={() => setSheet({ target: null, open: false })}
+        onDeleted={(entry, index) =>
+          offerUndo(TODAY_COPY.learningDeleted, () => void save(insertLearning(date, index, entry)))
+        }
       />
     </section>
   )

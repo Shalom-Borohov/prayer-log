@@ -2,7 +2,7 @@ import { COMMON_COPY } from '../copy/common'
 import { FORMAT_COPY } from '../copy/format'
 import { addDays, daysInRange } from './logicalDay'
 import { trackingStart } from './totals'
-import type { Attendance, DayRecord, Prayer } from './types'
+import { type Attendance, type DayRecord, isLearningDay, type Prayer } from './types'
 
 export type SlotState = 'gold' | 'plain' | 'short' | 'empty' | 'none'
 
@@ -14,7 +14,7 @@ export function slotFor(record: DayRecord | undefined, key: Prayer | 'torah'): S
   }
 
   if (key === 'torah') {
-    return record.torah ? 'gold' : 'empty'
+    return isLearningDay(record) ? 'gold' : 'empty'
   }
 
   const mark = record.prayers[key]

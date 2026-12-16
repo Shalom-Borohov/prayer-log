@@ -1,15 +1,20 @@
+import { COMMON_COPY } from '../../copy/common'
+
 export const SETTINGS_COPY = {
   backupRestored: 'הגיבוי שוחזר',
-  confirmSwap: 'החזרה',
   undo: {
     label: 'ביטול הייבוא האחרון',
     message: 'הנתונים שלפני הייבוא יחזרו.',
+    keep: 'השארת הייבוא',
+    confirm: 'ביטול הייבוא',
     until: (date: string) => `אפשר לבטל עד ${date}`,
     done: 'הייבוא בוטל',
   },
   redo: {
     label: 'החזרת הייבוא',
     message: 'הנתונים מהייבוא יחזרו.',
+    keep: COMMON_COPY.cancel,
+    confirm: COMMON_COPY.restore,
     until: (date: string) => `אפשר להחזיר עד ${date}`,
     done: 'הייבוא הוחזר',
   },

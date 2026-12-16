@@ -36,12 +36,13 @@ interface LearningFormProps {
   records: DayRecord[]
   target: LearningTarget
   onClose: () => void
+  onDeleted: (entry: LearningEntry, index: number) => void
 }
 
 const isKind = (value: SegmentValue | undefined): value is LearningKind =>
   LEARNING_KINDS.some((kind) => kind === value)
 
-function LearningForm({ date, records, target, onClose }: LearningFormProps) {
+function LearningForm({ date, records, target, onClose, onDeleted }: LearningFormProps) {
   const save = useSave()
   const saving = useRef(false)
   const [draft, setDraft] = useState(() => withPlaceInRange(target.entry))
@@ -49,7 +50,7 @@ function LearningForm({ date, records, target, onClose }: LearningFormProps) {
 
   async function commit(write: () => Promise<void>) {
     if (saving.current) {
-      return
+      return false
     }
 
     saving.current = true
@@ -57,14 +58,22 @@ function LearningForm({ date, records, target, onClose }: LearningFormProps) {
     if (await save(write())) {
       onClose()
 
-      return
+      return true
     }
 
     saving.current = false
+
+    return false
   }
 
   const store = () =>
     commit(() => (index === null ? addLearning(date, draft) : replaceLearning(date, index, draft)))
+
+  async function remove(at: number) {
+    if (await commit(() => removeLearning(date, at))) {
+      onDeleted(target.entry, at)
+    }
+  }
 
   return (
     <>
@@ -98,7 +107,7 @@ function LearningForm({ date, records, target, onClose }: LearningFormProps) {
         <LearningPicker draft={draft} onChange={setDraft} />
         {index !== null && (
           <IonList inset>
-            <IonItem button detail={false} onClick={() => void commit(() => removeLearning(date, index))}>
+            <IonItem button detail={false} onClick={() => void remove(index)}>
               <IonLabel color="danger">{TODAY_COPY.deleteLearning}</IonLabel>
             </IonItem>
           </IonList>
@@ -115,9 +124,10 @@ interface LearningSheetProps {
   isOpen: boolean
   onClose: () => void
   onDismissed: () => void
+  onDeleted: (entry: LearningEntry, index: number) => void
 }
 
-export function LearningSheet({ date, records, target, isOpen, onClose, onDismissed }: LearningSheetProps) {
+export function LearningSheet({ date, records, target, isOpen, onClose, onDismissed, onDeleted }: LearningSheetProps) {
   return (
     <IonModal
       isOpen={isOpen}
@@ -125,7 +135,7 @@ export function LearningSheet({ date, records, target, isOpen, onClose, onDismis
       onDidDismiss={onDismissed}
       {...HALF_SHEET}
     >
-      {target && <LearningForm date={date} records={records} target={target} onClose={onClose} />}
+      {target && <LearningForm date={date} records={records} target={target} onClose={onClose} onDeleted={onDeleted} />}
     </IonModal>
   )
 }
