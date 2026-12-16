@@ -19,7 +19,7 @@ import {
   tapInSheet,
   tractateColumn,
 } from '../helpers/learningSheet'
-import { toasts } from '../helpers/overlays'
+import { clickToastButton, toasts } from '../helpers/overlays'
 import { renderAt } from '../helpers/renderAt'
 
 const TODAY = '2026-10-28'
@@ -83,6 +83,40 @@ describe('learning entries on the Torah row', () => {
     await learningSheetCloses()
     expect(await stored()).toStrictEqual(day(TODAY, { torah: true }))
     await waitFor(() => expect(screen.queryByText('גמרא · שבת דף י״ב')).not.toBeInTheDocument())
+  })
+
+  it('takes back a deleted entry into its place from the message', async () => {
+    const learning = [gemara('shabbat', 12), mishna('berakhot', 2)]
+    await db.days.put(day(TODAY, { torah: true, learning }))
+    renderAt('/tabs/today')
+
+    fireEvent.click(await entryRow('גמרא · שבת דף י״ב'))
+    await tapInSheet('מחיקת הלימוד')
+    await learningSheetCloses()
+    await waitFor(() => expect(toasts()).toContain('הלימוד נמחק'))
+
+    await clickToastButton('החזרה')
+
+    await waitFor(async () => expect(await stored()).toStrictEqual(day(TODAY, { torah: true, learning })))
+  })
+
+  it('keeps the למדתי tick while the day has entries, and says why', async () => {
+    await db.days.put(day(TODAY, { torah: true, learning: [gemara('shabbat', 12)] }))
+    renderAt('/tabs/today')
+
+    const tick = await screen.findByRole('checkbox', { name: 'למדתי תורה' })
+    expect(tick).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(tick)
+
+    await waitFor(() => expect(toasts()).toContain('כדי לבטל, מוחקים קודם את הלימוד'))
+    expect(await stored()).toStrictEqual(day(TODAY, { torah: true, learning: [gemara('shabbat', 12)] }))
+  })
+
+  it('shows the למדתי tick on a day with entries and no check', async () => {
+    await db.days.put(day(TODAY, { learning: [gemara('shabbat', 12)] }))
+    renderAt('/tabs/today')
+
+    expect(await screen.findByRole('checkbox', { name: 'למדתי תורה' })).toHaveAttribute('aria-checked', 'true')
   })
 
   it('names the sheet לימוד for VoiceOver, with its grabber in Hebrew', async () => {

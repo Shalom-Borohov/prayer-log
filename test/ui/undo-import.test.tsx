@@ -11,7 +11,7 @@ import { freezeDate } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
 import { allMinyan, days } from '../helpers/days'
 import { animatedIn } from '../helpers/expanders'
-import { alertHeader, alertMessage, alertShown, clickAlertButton, toasts } from '../helpers/overlays'
+import { alertButtons, alertHeader, alertMessage, alertShown, clickAlertButton, toasts } from '../helpers/overlays'
 import { renderAt } from '../helpers/renderAt'
 import { asRead } from '../helpers/text'
 
@@ -98,7 +98,7 @@ describe('undoing an import in הגדרות', () => {
       ['הנתונים שלפני הייבוא יחזרו.', 'יחזרו: 8 ימים, עד 8.11.2026', 'עכשיו: 11 ימים, עד 30.10.2026'].join('\n'),
     )
 
-    clickAlertButton('ביטול')
+    clickAlertButton('השארת הייבוא')
 
     expect(await allDays()).toEqual(fileDays)
   })
@@ -121,7 +121,7 @@ describe('undoing an import in הגדרות', () => {
   it('brings back the replaced data and backup time, then offers to bring the import back', async () => {
     await importOlderFile()
     await openSwap(UNDO)
-    clickAlertButton('החזרה')
+    clickAlertButton('ביטול הייבוא')
 
     await waitFor(() => expect(toasts()).toContain('הייבוא בוטל'))
     expect(await allDays()).toEqual(phoneDays)
@@ -134,7 +134,7 @@ describe('undoing an import in הגדרות', () => {
   it('brings the import back from the same row', async () => {
     await importOlderFile()
     await openSwap(UNDO)
-    clickAlertButton('החזרה')
+    clickAlertButton('ביטול הייבוא')
     await waitFor(() => expect(toasts()).toContain('הייבוא בוטל'))
     await waitFor(() => expect(toasts()).not.toContain('הייבוא בוטל'), { timeout: TOAST_GONE_MS })
     await openSwap(REDO)
@@ -142,6 +142,7 @@ describe('undoing an import in הגדרות', () => {
     expect(asRead(alertMessage())).toBe(
       ['הנתונים מהייבוא יחזרו.', 'יחזרו: 11 ימים, עד 30.10.2026', 'עכשיו: 8 ימים, עד 8.11.2026'].join('\n'),
     )
+    expect(alertButtons()).toEqual(['ביטול', 'החזרה'])
 
     clickAlertButton('החזרה')
 
@@ -193,7 +194,7 @@ describe('undoing an import in הגדרות', () => {
     await importOlderFile()
     vi.spyOn(db.days, 'bulkPut').mockRejectedValueOnce(new Error('disk full'))
     await openSwap(UNDO)
-    clickAlertButton('החזרה')
+    clickAlertButton('ביטול הייבוא')
 
     await waitFor(() => expect(toasts()).toContain('לא נשמר. אפשר לנסות שוב.'))
     expect(await allDays()).toEqual(fileDays)

@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { CountOf } from '../../components/CountOf'
 import { COMMON_COPY } from '../../copy/common'
 import { gregorianLabel } from '../../domain/format'
 import { periodTotals, weekRange } from '../../domain/totals'
@@ -15,12 +16,12 @@ export function WeekSummary({ records, date, today }: { records: DayRecord[]; da
   const { prayers, tefillin, tallit, torah } = periodTotals(records, week.from, week.to, today)
 
   const summaryRows = [
-    { label: COMMON_COPY.attendance.minyan, figure: COMMON_COPY.outOf(prayers.minyan, prayers.total) },
+    { label: COMMON_COPY.attendance.minyan, figure: <CountOf done={prayers.minyan} total={prayers.total} /> },
     { label: COMMON_COPY.attendance.alone, figure: prayers.alone },
     { label: COMMON_COPY.attendance.shema, figure: prayers.shema },
-    { label: COMMON_COPY.worn.tefillin, figure: COMMON_COPY.daysOutOf(tefillin) },
-    { label: COMMON_COPY.worn.tallit, figure: COMMON_COPY.daysOutOf(tallit) },
-    { label: COMMON_COPY.learnedTorah, figure: COMMON_COPY.daysOutOf(torah) },
+    { label: COMMON_COPY.worn.tefillin, figure: <CountOf done={tefillin.days} total={tefillin.total} /> },
+    { label: COMMON_COPY.worn.tallit, figure: <CountOf done={tallit.days} total={tallit.total} /> },
+    { label: COMMON_COPY.learnedTorah, figure: <CountOf done={torah.days} total={torah.total} /> },
   ]
 
   const titleId = useId()

@@ -1,3 +1,4 @@
+import { isTishaBav } from '../domain/hebrewCalendar'
 import { type DaySummary, summarizeDates } from '../domain/restorePreview'
 import {
   type Attendance,
@@ -6,6 +7,8 @@ import {
   type LearningEntry,
   type Prayer,
   PRAYERS,
+  WORN_AT_PRAYER,
+  WORN_ITEMS,
   type WornItem,
 } from '../domain/types'
 import { withWornFollowingShacharit } from '../domain/wornWithShacharit'
@@ -92,7 +95,55 @@ export async function replaceLearning(date: string, index: number, entry: Learni
 }
 
 export async function removeLearning(date: string, index: number) {
-  await updateDay(date, (day) => ({ ...day, learning: day.learning?.filter((_entry, at) => at !== index) }))
+  await updateDay(date, (day) => ({ ...day, torah: true, learning: day.learning?.filter((_entry, at) => at !== index) }))
+}
+
+function withPlaceRenamed(day: DayRecord, from: string, to: string): DayRecord {
+  const places = { ...day.places }
+
+  for (const prayer of PRAYERS) {
+    if (places[prayer] === from) {
+      places[prayer] = to
+    }
+  }
+
+  return { ...day, places }
+}
+
+export async function renamePlace(from: string, to: string) {
+  await db.transaction('rw', db.days, async () => {
+    const holding = await db.days.filter((day) => PRAYERS.some((prayer) => day.places?.[prayer] === from)).toArray()
+
+    await db.days.bulkPut(holding.map((day) => normalizeDay(withPlaceRenamed(day, from, to))))
+  })
+}
+
+export async function insertLearning(date: string, index: number, entry: LearningEntry) {
+  await updateDay(date, (day) => ({ ...day, learning: (day.learning ?? []).toSpliced(index, 0, entry) }))
+}
+
+export async function restorePrayer(before: DayRecord, prayer: Prayer) {
+  const attendance = before.prayers[prayer]
+  if (!attendance) {
+    return
+  }
+
+  await updateDay(before.date, (day) => {
+    if (day.prayers[prayer]) {
+      return day
+    }
+
+    const marked = { ...day, prayers: { ...day.prayers, [prayer]: attendance } }
+    const clearRemovedChecks = prayer === WORN_AT_PRAYER && !isTishaBav(before.date)
+
+    const withChecks = clearRemovedChecks
+      ? WORN_ITEMS.reduce((restored, item) => (before[item] ? { ...restored, [item]: true } : restored), marked)
+      : marked
+
+    const place = before.places?.[prayer]
+
+    return place ? withPlace(withChecks, prayer, place) : withChecks
+  })
 }
 
 export async function setWorn(date: string, item: WornItem, worn: boolean) {

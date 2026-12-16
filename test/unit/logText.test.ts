@@ -51,6 +51,12 @@ describe('logText', () => {
     )
   })
 
+  it('writes למדתי תורה for a day with learning entries and no check', () => {
+    expect(logText([day('2026-11-05', { learning: [gemara('shabbat', 12)] })])).toBe(
+      ['יום חמישי · כ״ה בחשון · 5.11.2026', 'למדתי תורה', 'גמרא · שבת דף י״ב'].join('\n'),
+    )
+  })
+
   it('writes מוסף on שבת and leaves out תפילין stored on it', () => {
     const shabbat = day('2026-11-07', { prayers: { shacharit: 'minyan', musaf: 'minyan' }, tefillin: true, tallit: true })
 

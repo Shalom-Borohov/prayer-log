@@ -37,6 +37,19 @@ function wallClock(now: number, timeZone: string): WallClock | null {
 const minutesIntoLogicalDay = (hour: number, minute: number) =>
   (hour < ROLLOVER_HOUR ? MINUTES_PER_DAY : 0) + hour * MINUTES_PER_HOUR + minute
 
+const SECONDS_PER_MINUTE = 60
+
+const LOGICAL_DAY_END_MINUTES = MINUTES_PER_DAY + ROLLOVER_HOUR * MINUTES_PER_HOUR
+
+export function secondsLeftInLogicalDay(timeZone: string, now: number): number | null {
+  const clock = wallClock(now, timeZone)
+  if (!clock) {
+    return null
+  }
+
+  return (LOGICAL_DAY_END_MINUTES - minutesIntoLogicalDay(clock.hour, clock.minute)) * SECONDS_PER_MINUTE
+}
+
 export function reminderDue(stored: StoredReminder, now: number): string | null {
   const clock = wallClock(now, stored.timeZone)
   if (!clock) {

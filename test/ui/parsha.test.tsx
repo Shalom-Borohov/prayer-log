@@ -19,13 +19,13 @@ describe('the week’s פרשה', () => {
     it('names שבת’s own פרשה on שבת, and a double one whole', async () => {
       renderAt('/tabs/today/2026-03-14')
 
-      expect(await screen.findByText('שבת · כ״ה באדר · ויקהל־פקודי · 14.3')).toBeInTheDocument()
+      expect(await screen.findByText('כ״ה באדר · ויקהל־פקודי · 14.3')).toBeInTheDocument()
     })
 
     it('names none in a week whose שבת has a holiday reading', async () => {
       renderAt('/tabs/today/2026-10-01')
 
-      expect(await screen.findByText('יום חמישי · כ׳ בתשרי · 1.10')).toBeInTheDocument()
+      expect(await screen.findByText('כ׳ בתשרי · 1.10')).toBeInTheDocument()
     })
   })
 

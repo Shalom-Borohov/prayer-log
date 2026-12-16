@@ -39,14 +39,14 @@ describe('stats', () => {
 
     const totals = await screen.findByRole('table', { name: 'לפי תפילה' })
 
-    await waitFor(() => expect(cells(totals, 'שחרית')).toEqual(['1', '0', '0', '4']))
-    expect(cells(totals, 'מנחה')).toEqual(['0', '1', '–', '4'])
+    await waitFor(() => expect(cells(totals, 'שחרית')).toEqual(['1', '0', '0', '3']))
+    expect(cells(totals, 'מנחה')).toEqual(['0', '1', '–', '3'])
     expect(within(totals).queryByRole('rowheader', { name: 'תורה' })).not.toBeInTheDocument()
-    expect(cells(await screen.findByRole('table', { name: 'תורה' }), 'ימים עם לימוד')).toEqual(['1 מתוך 4'])
+    expect(cells(await screen.findByRole('table', { name: 'תורה' }), 'ימים עם לימוד')).toEqual(['1 מתוך 3'])
 
     ionChange(await ionElement('ion-segment'), 'month')
 
-    await waitFor(() => expect(cells(totals, 'שחרית')).toEqual(['7', '0', '0', '10']))
+    await waitFor(() => expect(cells(totals, 'שחרית')).toEqual(['7', '0', '0', '9']))
     expect(cells(totals, 'מוסף')).toEqual(['0', '1', '–', '1'])
   })
 
@@ -60,9 +60,9 @@ describe('stats', () => {
     const totals = await screen.findByRole('table', { name: 'לפי תפילה' })
 
     expect(within(totals).getByRole('columnheader', { name: 'ק״ש' })).toBeInTheDocument()
-    await waitFor(() => expect(cells(totals, 'שחרית')).toEqual(['1', '0', '1', '4']))
-    expect(cells(totals, 'מנחה')).toEqual(['0', '1', '–', '4'])
-    expect(cells(totals, 'ערבית')).toEqual(['0', '0', '2', '4'])
+    await waitFor(() => expect(cells(totals, 'שחרית')).toEqual(['1', '0', '1', '3']))
+    expect(cells(totals, 'מנחה')).toEqual(['0', '1', '–', '3'])
+    expect(cells(totals, 'ערבית')).toEqual(['0', '0', '2', '3'])
   })
 
   it('shows how many days תפילין and טלית were worn, leaving שבת out of תפילין', async () => {
@@ -76,13 +76,13 @@ describe('stats', () => {
 
     const worn = await screen.findByRole('table', { name: 'תפילין וטלית' })
 
-    await waitFor(() => expect(cells(worn, 'תפילין')).toEqual(['2 מתוך 4']))
-    expect(cells(worn, 'טלית')).toEqual(['1 מתוך 4'])
+    await waitFor(() => expect(cells(worn, 'תפילין')).toEqual(['2 מתוך 3']))
+    expect(cells(worn, 'טלית')).toEqual(['1 מתוך 3'])
 
     ionChange(await ionElement('ion-segment'), 'month')
 
-    await waitFor(() => expect(cells(worn, 'תפילין')).toEqual(['3 מתוך 6']))
-    expect(cells(worn, 'טלית')).toEqual(['3 מתוך 7'])
+    await waitFor(() => expect(cells(worn, 'תפילין')).toEqual(['3 מתוך 5']))
+    expect(cells(worn, 'טלית')).toEqual(['3 מתוך 6'])
   })
 
   it('shows current and best streaks', async () => {
@@ -119,7 +119,7 @@ describe('stats', () => {
 
     ionChange(await ionElement('ion-segment'), 'all')
 
-    await waitFor(() => expect(cells(totals, 'שחרית')).toEqual(['6', '0', '0', '45']))
+    await waitFor(() => expect(cells(totals, 'שחרית')).toEqual(['6', '0', '0', '44']))
     expect(screen.getByRole('group', { name: 'לפי שבוע' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /25\.10–28\.10: 1 במניין, 1 ביחידות או ק״ש, מתוך 9/ })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'מדף' })).not.toBeInTheDocument()

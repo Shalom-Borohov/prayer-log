@@ -39,10 +39,12 @@ export interface DayRecord {
   tallit?: boolean
 }
 
-export const hasNoMarks = (day: DayRecord) =>
-  !day.torah && WORN_ITEMS.every((item) => !day[item]) && Object.values(day.prayers).every((mark) => mark === undefined)
+export const isLearningDay = (day: DayRecord | undefined) => Boolean(day?.torah || day?.learning?.length)
 
-export const isEmptyDay = (day: DayRecord) => hasNoMarks(day) && !day.torahNote && !day.learning?.length
+export const hasNoMarks = (day: DayRecord) =>
+  !isLearningDay(day) && WORN_ITEMS.every((item) => !day[item]) && Object.values(day.prayers).every((mark) => mark === undefined)
+
+export const isEmptyDay = (day: DayRecord) => hasNoMarks(day) && !day.torahNote
 
 export interface Streak {
   current: number

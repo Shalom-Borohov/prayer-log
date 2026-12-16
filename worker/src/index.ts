@@ -2,7 +2,7 @@ import { type GenericSchema, type InferOutput, safeParse } from 'valibot'
 import { SUBSCRIPTION_PATH } from '../../src/reminder/config'
 import { endpointOnlySchema, reminderRecordSchema } from '../../src/reminder/record'
 import { APP_ORIGIN, sendReminder } from './push'
-import { reminderDue } from './schedule'
+import { reminderDue, secondsLeftInLogicalDay } from './schedule'
 import {
   deleteReminder,
   listReminders,
@@ -108,11 +108,12 @@ async function handleFetch(request: Request, env: Env): Promise<Response> {
 
 async function remindIfDue(env: Env, stored: StoredReminder, now: number): Promise<void> {
   const date = reminderDue(stored, now)
-  if (!date) {
+  const secondsLeft = secondsLeftInLogicalDay(stored.timeZone, now)
+  if (!date || secondsLeft === null) {
     return
   }
 
-  const outcome = await sendReminder(env.VAPID_PRIVATE_KEY, stored.subscription)
+  const outcome = await sendReminder(env.VAPID_PRIVATE_KEY, stored.subscription, secondsLeft)
 
   if (outcome === 'gone') {
     await deleteReminder(env.SUBS, stored.subscription.endpoint)

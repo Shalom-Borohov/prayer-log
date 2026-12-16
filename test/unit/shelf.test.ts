@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { shelfLabel, shelfSlots } from '../../src/domain/shelf'
 import { day } from '../helpers/days'
+import { gemara } from '../helpers/learning'
 
 describe('shelfLabel', () => {
   it('leaves days before tracking out of the count', () => {
@@ -52,5 +53,11 @@ describe('shelfSlots', () => {
 
   it('stamps Torah days gold', () => {
     expect(shelfSlots(records, 'torah', '2026-10-25', 3)).toEqual(['empty', 'gold', 'empty'])
+  })
+
+  it('stamps a day with learning entries gold without the תורה check', () => {
+    const learningDays = [day('2026-10-26', { learning: [gemara('berakhot', 2)] }), day('2026-10-27')]
+
+    expect(shelfSlots(learningDays, 'torah', '2026-10-27', 2)).toEqual(['gold', 'empty'])
   })
 })

@@ -19,7 +19,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Every PR that ships raises `version` in `package.json`: the minor number for features, the patch number for fixes (spec decision 22). The same PR adds a release to `src/appUpdate/changelog.ts`: short Hebrew lines for what the user will notice, under `features` and `fixes`. The phone shows them once after updating (spec decision 25). PRs that change only CI, docs, tests or dependencies (Dependabot's), or that restructure code without changing what it does, keep the version and add no release.
 
-CI (`.github/workflows/ci.yml`) runs lint, test and build on PRs. `deploy.yml` deploys to GitHub Pages on every push to `main`, with base path `/prayer-log/`. `ios-screenshot.yml`, run by hand from the Actions tab or by PRs that edit it, screenshots the picked branch in Safari on the iOS simulator (spec decision 55). `worker.yml` runs the tests and the Worker's type check (`tsconfig.worker.json`), then deploys the reminder Worker to Cloudflare on pushes to `main` that touch it, using the `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `VAPID_PRIVATE_KEY` secrets. `dependabot.yml` opens weekly grouped update PRs for npm and the actions (spec decision 94).
+CI (`.github/workflows/ci.yml`) runs lint, test and build on PRs. `deploy.yml` deploys to GitHub Pages on every push to `main`, with base path `/prayer-log/`. `worker.yml` runs the tests and the Worker's type check (`tsconfig.worker.json`), then deploys the reminder Worker to Cloudflare on pushes to `main` that touch it, using the `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `VAPID_PRIVATE_KEY` secrets. The Worker also deploys on `package.json` and lock changes, so a dependency bump can't ship it untested.
+
+- `ios-screenshot.yml` screenshots the picked branch in Safari, light and dark, on an iPhone SE (2nd generation) simulator in Hebrew, Israel region and time. Run it by hand from the Actions tab (a branch cut before the workflow needs main merged in), or by a PR that edits it. It needs the `xcode-27` runner, the only one with iOS 27 simulators. It marks the branch's version as seen first, so מה חדש doesn't cover היום. The shots show a Safari tab, not the Home Screen app, so compare them with Safari on the phone.
+- `dependabot.yml` opens weekly PRs, only for versions out at least 7 days: npm minors and patches grouped, each npm major alone, and all actions together. It ignores majors of `react-router` and `react-router-dom`, because Ionic React 9.1's router accepts only 6 and 7 (the app is on 7 since #120, for a trivy CVE), and of `@types/node`, which follows CI's Node 24. The config matches the sibling apps'.
 
 ## Sources of truth
 
@@ -40,7 +43,7 @@ The code is split into layers, and imports go downward only: `pages` → `data` 
   - A logical day rolls over at 03:00, so ערבית at 00:30 belongs to the previous date.
   - Dates are `'YYYY-MM-DD'` strings everywhere. Convert to `Date` only through `parseIsoDate` / `toIsoDate`, which pin the time to noon so DST can't shift the date.
 - **`src/data/`**: the Dexie database `prayer-log`, with a single table `days` keyed by `date`.
-  - Every write goes through `updateDay` in `repo.ts`. It normalises the record (places are kept only for prayers marked `minyan`) and deletes the row when `isEmptyDay` says it's empty.
+  - Every write to one day goes through `updateDay` in `repo.ts`; `renamePlace`, which rewrites every day in one transaction, passes each through `normalizeDay` instead. `updateDay` normalises the record (places are kept only for prayers marked `minyan`) and deletes the row when `isEmptyDay` says it's empty.
   - Absent keys mean "not marked": optional fields are stored only when they have a value.
   - Pages read through `useAllDays()` (`useLiveQuery`) and derive everything else in render.
 - **`src/data/backup.ts`**: a valibot schema for the backup file.

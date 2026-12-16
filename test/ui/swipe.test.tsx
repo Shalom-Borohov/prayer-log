@@ -21,7 +21,7 @@ describe('swiping', () => {
     await swipeLeft()
 
     await waitFor(() => expect(currentPath()).toBe('/tabs/today/2026-10-27'))
-    expect(await screen.findByText('יום שלישי · ט״ז בחשון · וירא · 27.10')).toBeInTheDocument()
+    expect(await screen.findByText('ט״ז בחשון · וירא · 27.10')).toBeInTheDocument()
 
     await swipeRight()
 
@@ -59,7 +59,7 @@ describe('swiping', () => {
 
   it('steps a day opened from לוח', async () => {
     renderAt('/tabs/calendar/2026-10-15')
-    await screen.findByText('יום חמישי · ד׳ בחשון · נח · 15.10')
+    await screen.findByText('ד׳ בחשון · נח · 15.10')
 
     await swipeLeft()
 

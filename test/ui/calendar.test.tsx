@@ -134,7 +134,7 @@ describe('calendar', () => {
     fireEvent.click(await cell(15))
 
     await waitFor(() => expect(currentPath()).toBe('/tabs/calendar/2026-10-15'))
-    expect(await screen.findByText('יום חמישי · ד׳ בחשון · נח · 15.10')).toBeInTheDocument()
+    expect(await screen.findByText('ד׳ בחשון · נח · 15.10')).toBeInTheDocument()
   })
 
   it('moves between months but not past this one', async () => {

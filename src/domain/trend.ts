@@ -9,7 +9,6 @@ import {
   weekStart,
   yearStart,
 } from './logicalDay'
-import { prayersForDay } from './prayersForDay'
 import { type DateRange, periodTotals, type StatsPeriod } from './totals'
 import type { DayRecord, PrayerTally } from './types'
 
@@ -75,22 +74,6 @@ export function trendBuckets(records: DayRecord[], range: DateRange, unit: Trend
 
   return starts.map((start, index) => {
     const end = index + 1 < starts.length ? addDays(starts[index + 1], -1) : range.to
-    const tally = periodTotals(records, start, end < today ? end : addDays(today, -1), today).prayers
-
-    return { start, end, tally: start <= today && today <= end ? addMarkedToday(tally, records, today) : tally }
+    return { start, end, tally: periodTotals(records, start, end, today).prayers }
   })
-}
-
-function addMarkedToday(tally: PrayerTally, records: DayRecord[], today: string): PrayerTally {
-  const record = records.find((day) => day.date === today)
-
-  for (const prayer of prayersForDay(today)) {
-    const mark = record?.prayers[prayer]
-    if (mark) {
-      tally[mark] += 1
-      tally.total += 1
-    }
-  }
-
-  return tally
 }

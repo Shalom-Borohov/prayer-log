@@ -65,8 +65,8 @@ export function useUndoImport() {
       message: [text.message, ...comparison].join('\n'),
       cssClass: RESTORE_ALERT_CLASS,
       buttons: [
-        { text: COMMON_COPY.cancel, role: 'cancel' },
-        { text: SETTINGS_COPY.confirmSwap, handler: () => void swap() },
+        { text: text.keep, role: 'cancel' },
+        { text: text.confirm, handler: () => void swap() },
       ],
     })
   }

@@ -1,6 +1,6 @@
 import { COMMON_COPY } from '../copy/common'
 import { prayersForDay, wornItemsForDay } from './prayersForDay'
-import type { DayRecord } from './types'
+import { type DayRecord, isLearningDay } from './types'
 
 export const MARKS_SEPARATOR = ', '
 
@@ -25,6 +25,6 @@ export function dayMarks(record: DayRecord, places?: DayRecord['places']): strin
     ...wornItemsForDay(record.date)
       .filter((item) => record[item])
       .map((item) => COMMON_COPY.worn[item]),
-    ...(record.torah ? [COMMON_COPY.learnedTorah] : []),
+    ...(isLearningDay(record) ? [COMMON_COPY.learnedTorah] : []),
   ]
 }

@@ -32,6 +32,7 @@ const reminderPayload = {
 export async function sendReminder(
   privateJwk: string,
   subscription: ReminderRecord['subscription'],
+  secondsLeftInDay: number,
 ): Promise<PushOutcome> {
   const { endpoint, headers, body } = await buildPushHTTPRequest({
     privateJWK: privateJwk,
@@ -39,7 +40,7 @@ export async function sendReminder(
     message: {
       payload: reminderPayload,
       adminContact: APP_URL,
-      options: { ttl: PUSH_TTL_SECONDS, urgency: 'high', topic: REMINDER_TOPIC },
+      options: { ttl: Math.min(PUSH_TTL_SECONDS, secondsLeftInDay), urgency: 'high', topic: REMINDER_TOPIC },
     },
   })
 

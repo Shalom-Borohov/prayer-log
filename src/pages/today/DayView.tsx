@@ -7,7 +7,9 @@ import {
   IonTitle,
   IonToolbar,
   useIonRouter,
+  useIonViewWillLeave,
 } from '@ionic/react'
+import { useEffect } from 'react'
 import { PeriodNav } from '../../components/PeriodNav'
 import { SettingsButton } from '../../components/SettingsButton'
 import { COMMON_COPY } from '../../copy/common'
@@ -19,8 +21,9 @@ import { defaultPlace, knownPlaces } from '../../domain/places'
 import { prayersForDay } from '../../domain/prayersForDay'
 import { shelfSlots } from '../../domain/shelf'
 import { streaks } from '../../domain/streaks'
-import { WORN_AT_PRAYER } from '../../domain/types'
+import { isLearningDay, WORN_AT_PRAYER } from '../../domain/types'
 import { usePeriodSwipe } from '../../hooks/usePeriodSwipe'
+import { useUndoToast } from '../../hooks/useToast'
 import { type Tab, dayParentPath, dayPath } from '../../navigation/paths'
 import { BackfillBanner } from './BackfillBanner'
 import { TODAY_COPY } from './copy'
@@ -44,10 +47,11 @@ export function DayView({ date, today, tab }: { date: string; today: string; tab
   const dayStreaks = records && streaks(records, date, today)
   const places = records && knownPlaces(records)
   const router = useIonRouter()
-  const title = date === today ? COMMON_COPY.today : weekdayName(date)
+  const isToday = date === today
+  const title = isToday ? COMMON_COPY.today : weekdayName(date)
   const holidays = holidayNames(date)
 
-  const dateLine = [weekdayName(date), hebrewDateLabel(date), weeklyParsha(date), gregorianLabel(date)]
+  const dateLine = [isToday ? weekdayName(date) : null, hebrewDateLabel(date), weeklyParsha(date), gregorianLabel(date)]
     .filter((part) => part !== null)
     .join(LIST_SEPARATOR)
 
@@ -62,6 +66,10 @@ export function DayView({ date, today, tab }: { date: string; today: string; tab
   }
 
   const { areaRef, paneRef } = usePeriodSwipe({ ...period, periodKey: date })
+  const { offerUndo, dismiss: dismissUndo } = useUndoToast()
+
+  useEffect(() => () => void dismissUndo(), [date, dismissUndo])
+  useIonViewWillLeave(() => void dismissUndo())
 
   return (
     <IonPage>
@@ -82,19 +90,19 @@ export function DayView({ date, today, tab }: { date: string; today: string; tab
         <div ref={paneRef}>
           {records && dayStreaks && places && (
             <>
-              {tab === 'today' && date === today && <BackfillBanner records={records} today={today} onOpen={openBackfillDay} />}
+              {tab === 'today' && isToday && <BackfillBanner records={records} today={today} onOpen={openBackfillDay} />}
               <div className="inset-group">
                 {prayersForDay(date).map((prayer) => (
                   <PrayerRow
                     key={`${date}-${prayer}`}
                     date={date}
                     prayer={prayer}
-                    attendance={record?.prayers[prayer]}
-                    place={record?.places?.[prayer]}
+                    record={record}
                     rememberedPlace={defaultPlace(records, prayer)}
                     knownPlaces={places}
                     streak={prayer === 'musaf' ? null : dayStreaks[prayer].current}
                     slots={prayer === 'musaf' ? null : shelfSlots(records, prayer, date, SHELF_DAYS)}
+                    offerUndo={offerUndo}
                   >
                     {prayer === WORN_AT_PRAYER && <WornChecks date={date} record={record} />}
                   </PrayerRow>
@@ -104,12 +112,13 @@ export function DayView({ date, today, tab }: { date: string; today: string; tab
                 <TorahRow
                   key={date}
                   date={date}
-                  learned={record?.torah === true}
+                  learned={isLearningDay(record)}
                   note={record?.torahNote}
                   entries={record?.learning}
                   records={records}
                   streak={dayStreaks.torah.current}
                   slots={shelfSlots(records, 'torah', date, SHELF_DAYS)}
+                  offerUndo={offerUndo}
                 />
               </div>
               <WeekSummary records={records} date={date} today={today} />

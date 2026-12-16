@@ -1,6 +1,6 @@
 import { DAYS_PER_WEEK, addDays, daysInRange, monthEnd, monthStart, weekStart } from './logicalDay'
 import { prayersForDay, wornItemsForDay } from './prayersForDay'
-import type { Attendance, DayRecord, DayTally, PeriodTotals, PrayerTally } from './types'
+import { type Attendance, type DayRecord, type DayTally, isLearningDay, type PeriodTotals, type Prayer, type PrayerTally } from './types'
 
 export interface DateRange {
   from: string
@@ -72,16 +72,26 @@ export function countedDays(records: DayRecord[], from: string, to: string, toda
   return daysInRange(start > from ? start : from, to < today ? to : today)
 }
 
+export function countedPrayers(date: string, record: DayRecord | undefined, today: string): Prayer[] {
+  const prayers = prayersForDay(date)
+
+  return date === today ? prayers.filter((prayer) => record?.prayers[prayer]) : prayers
+}
+
 export function periodTotals(records: DayRecord[], from: string, to: string, today: string): PeriodTotals {
   const totals = emptyTotals()
   const byDate = new Map(records.map((day) => [day.date, day]))
   for (const date of countedDays(records, from, to, today)) {
     const record = byDate.get(date)
-    countDay(totals.torah, record?.torah)
-    for (const item of wornItemsForDay(date)) {
+    const countsOnDate = (marked: boolean | undefined) => date !== today || Boolean(marked)
+    const learned = isLearningDay(record)
+    if (countsOnDate(learned)) {
+      countDay(totals.torah, learned)
+    }
+    for (const item of wornItemsForDay(date).filter((item) => countsOnDate(record?.[item]))) {
       countDay(totals[item], record?.[item])
     }
-    for (const prayer of prayersForDay(date)) {
+    for (const prayer of countedPrayers(date, record, today)) {
       count(totals.prayers, record?.prayers[prayer])
       count(totals.perPrayer[prayer], record?.prayers[prayer])
     }

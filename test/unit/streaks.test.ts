@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { streaks } from '../../src/domain/streaks'
 import { allMinyan, day, days } from '../helpers/days'
+import { gemara } from '../helpers/learning'
 
 const today = '2026-10-28'
 
@@ -98,5 +99,11 @@ describe('streaks', () => {
 
     expect(streaks(records, today).torah).toEqual({ current: 2, best: 2 })
     expect(streaks(records, today).shacharit).toEqual({ current: 0, best: 0 })
+  })
+
+  it('counts a day with learning entries as a day of learning', () => {
+    const records = [day('2026-10-26', { learning: [gemara('berakhot', 2)] }), day('2026-10-27', { torah: true })]
+
+    expect(streaks(records, today).torah).toEqual({ current: 2, best: 2 })
   })
 })

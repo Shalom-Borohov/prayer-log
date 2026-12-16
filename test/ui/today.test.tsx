@@ -152,7 +152,7 @@ describe('today', () => {
   it('shows מוסף on שבת', async () => {
     renderAt('/tabs/today/2026-10-24')
 
-    expect(await screen.findByText('שבת · י״ג בחשון · לך־לך · 24.10')).toBeInTheDocument()
+    expect(await screen.findByText('י״ג בחשון · לך־לך · 24.10')).toBeInTheDocument()
     expect(await row('מוסף')).toBeInTheDocument()
   })
 
@@ -183,9 +183,9 @@ describe('today', () => {
 
     const week = await screen.findByRole('table', { name: 'השבוע' })
 
-    await waitFor(() => expect(within(week).getByText('4 מתוך 12')).toBeInTheDocument())
+    await waitFor(() => expect(within(week).getByText('4 מתוך 9')).toBeInTheDocument())
     expect(within(week).getByText('1')).toBeInTheDocument()
-    expect(within(week).getByText('1 מתוך 4')).toBeInTheDocument()
+    expect(within(week).getByText('1 מתוך 3')).toBeInTheDocument()
   })
 
   it('sums ק״ש בלבד, תפילין and טלית for the week, with תפילין skipping שבת', async () => {
@@ -233,7 +233,7 @@ describe('today', () => {
     fireEvent.click(previous)
 
     await waitFor(() => expect(currentPath()).toBe('/tabs/today/2026-10-27'))
-    expect(await screen.findByText('יום שלישי · ט״ז בחשון · וירא · 27.10')).toBeInTheDocument()
+    expect(await screen.findByText('ט״ז בחשון · וירא · 27.10')).toBeInTheDocument()
 
     await markIn('ערבית', 'במניין')
     await waitFor(async () => expect((await db.days.get('2026-10-27'))?.prayers).toEqual({ maariv: 'minyan' }))
