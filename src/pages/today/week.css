@@ -1,0 +1,112 @@
+.week-card {
+  margin-block: 0;
+  padding: 10px 12px;
+}
+
+.week-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-table th,
+.week-table td {
+  padding: 6px 0;
+  text-align: start;
+  vertical-align: middle;
+}
+
+.week-table th {
+  font-size: calc(15rem / 17);
+  font-weight: 600;
+  white-space: nowrap;
+  padding-inline-end: 8px;
+}
+
+.week-table thead td {
+  padding-block: 0 4px;
+  font-size: calc(11rem / 17);
+  color: var(--app-label-secondary);
+}
+
+.week-marks {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 26px));
+  grid-auto-rows: 18px;
+  justify-content: space-between;
+  place-items: center;
+}
+
+.is-viewed {
+  font-weight: 700;
+  color: var(--app-label);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.week-table .week-count {
+  width: 44px;
+  text-align: end;
+  font-size: calc(14rem / 17);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mark-dot {
+  --mark-size: 18px;
+  display: inline-block;
+  box-sizing: border-box;
+  width: var(--mark-size);
+  height: var(--mark-size);
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.week-table thead .mark-dot,
+.week-legend .mark-dot {
+  --mark-size: 14px;
+}
+
+.mark-done {
+  background: var(--color-primary);
+}
+
+.mark-alone {
+  border: 2px solid var(--color-accent);
+}
+
+.mark-shema {
+  border: 2px solid var(--color-muted-foreground);
+  background: linear-gradient(to top, var(--color-muted-foreground) 50%, transparent 50%);
+}
+
+.mark-missed {
+  border-radius: 0;
+  height: 2px;
+  width: 10px;
+  background: var(--app-label-tertiary);
+}
+
+.mark-pending {
+  width: 4px;
+  height: 4px;
+  background: var(--app-label-tertiary);
+}
+
+.week-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--app-separator);
+  list-style: none;
+  font-size: calc(13rem / 17);
+  color: var(--app-label-secondary);
+}
+
+.week-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

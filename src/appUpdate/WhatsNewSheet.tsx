@@ -52,7 +52,7 @@ export function WhatsNewSheet({ isOpen, releases, onClose }: WhatsNewSheetProps)
       onDidDismiss={onClose}
       {...HALF_SHEET}
     >
-      <IonHeader className="leather-header">
+      <IonHeader>
         <IonToolbar>
           <IonTitle>{APP_UPDATE_COPY.whatsNew}</IonTitle>
           <IonButtons slot="end">

@@ -1,0 +1,39 @@
+.mark-bars {
+  --bar-width: 6px;
+  --bar-height: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: var(--bar-height);
+}
+
+.mark-bar {
+  box-sizing: border-box;
+  display: block;
+  flex: none;
+  width: var(--bar-width);
+  height: var(--bar-height);
+  border-radius: 1px;
+}
+
+.bar-done {
+  background: var(--color-primary);
+}
+
+.bar-track-torah.bar-done {
+  background: var(--color-foreground);
+}
+
+.bar-alone {
+  border: 1.5px solid var(--color-accent);
+}
+
+.bar-shema {
+  height: calc(var(--bar-height) / 2);
+  background: var(--color-muted-foreground);
+}
+
+.bar-missed {
+  height: 2px;
+  background: var(--color-muted-foreground);
+}

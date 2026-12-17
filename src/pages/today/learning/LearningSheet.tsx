@@ -77,7 +77,7 @@ function LearningForm({ date, records, target, onClose, onDeleted }: LearningFor
 
   return (
     <>
-      <IonHeader className="leather-header">
+      <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
             <IonButton onClick={onClose}>{COMMON_COPY.cancel}</IonButton>

@@ -19,7 +19,6 @@ import { hebrewDateLabel, holidayNames, weeklyParsha } from '../../domain/hebrew
 import { addDays } from '../../domain/logicalDay'
 import { defaultPlace, knownPlaces } from '../../domain/places'
 import { prayersForDay } from '../../domain/prayersForDay'
-import { shelfSlots } from '../../domain/shelf'
 import { streaks } from '../../domain/streaks'
 import { isLearningDay, WORN_AT_PRAYER } from '../../domain/types'
 import { usePeriodSwipe } from '../../hooks/usePeriodSwipe'
@@ -32,8 +31,6 @@ import { TorahRow } from './TorahRow'
 import { WeekSummary } from './WeekSummary'
 import { WornChecks } from './WornChecks'
 import './day.css'
-
-const SHELF_DAYS = 7
 
 const BACK_LABELS: Record<Tab, string> = {
   today: COMMON_COPY.today,
@@ -73,12 +70,12 @@ export function DayView({ date, today, tab }: { date: string; today: string; tab
 
   return (
     <IonPage>
-      <IonHeader className="leather-header">
+      <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
             <IonBackButton {...(tab !== 'today' && { defaultHref: dayParentPath(tab) })} text={BACK_LABELS[tab]} />
           </IonButtons>
-          <IonTitle>{title}</IonTitle>
+          <IonTitle className="main-title">{title}</IonTitle>
           <SettingsButton tab={tab} />
         </IonToolbar>
       </IonHeader>
@@ -101,7 +98,6 @@ export function DayView({ date, today, tab }: { date: string; today: string; tab
                     rememberedPlace={defaultPlace(records, prayer)}
                     knownPlaces={places}
                     streak={prayer === 'musaf' ? null : dayStreaks[prayer].current}
-                    slots={prayer === 'musaf' ? null : shelfSlots(records, prayer, date, SHELF_DAYS)}
                     offerUndo={offerUndo}
                   >
                     {prayer === WORN_AT_PRAYER && <WornChecks date={date} record={record} />}
@@ -117,7 +113,6 @@ export function DayView({ date, today, tab }: { date: string; today: string; tab
                   entries={record?.learning}
                   records={records}
                   streak={dayStreaks.torah.current}
-                  slots={shelfSlots(records, 'torah', date, SHELF_DAYS)}
                   offerUndo={offerUndo}
                 />
               </div>

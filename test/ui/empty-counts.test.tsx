@@ -11,26 +11,33 @@ const SUNDAY_FIRST_OF_MONTH = new Date(2026, 10, 1, 10).getTime()
 async function figure(tableName: string, rowName: string) {
   const table = await screen.findByRole('table', { name: tableName })
   const row = within(table).getByRole('rowheader', { name: rowName }).closest('tr')
+  const count = row && within(row).getAllByRole('cell').pop()
 
-  if (!row) {
+  if (!count) {
     throw new Error(`no row ${rowName}`)
   }
 
-  return within(row).getByRole('cell')
+  return count
 }
 
 describe('counts with nothing to count yet', () => {
   beforeEach(resetDb)
   freezeDate(SUNDAY_FIRST_OF_MONTH)
 
-  it('השבוע shows a dash that reads as no data yet', async () => {
+  it('the 7-day table on a first launch shows a dash that reads as no data yet', async () => {
     renderAt('/tabs/today')
 
-    for (const rowName of ['במניין', 'תפילין', 'טלית', 'למדתי תורה']) {
-      const cell = await figure('השבוע', rowName)
+    for (const rowName of ['שחרית', 'מוסף', 'מנחה', 'ערבית', 'תורה', 'תפילין', 'טלית']) {
+      const cell = await figure('7 הימים האחרונים', rowName)
 
       expect(within(cell).getByRole('img', { name: 'עוד אין נתונים' })).toHaveTextContent('–')
     }
+
+    const legendItems = within(screen.getByRole('list', { name: 'מקרא' }))
+      .getAllByRole('listitem')
+      .map((item) => item.textContent)
+
+    expect(legendItems).toEqual(['במניין', 'ביחידות', 'ק״ש בלבד', 'לא סומן'])
   })
 
   it('סטטיסטיקה says there is no data yet in place of an empty prayer table and zero counts', async () => {

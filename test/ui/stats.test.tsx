@@ -99,16 +99,16 @@ describe('stats', () => {
     expect(cells(table, 'ערבית')).toEqual(['0', '0'])
   })
 
-  it('charts this week by day, with the shelves under the tables', async () => {
+  it('charts this week by day, with the marks under the tables', async () => {
     await db.days.bulkPut([day('2026-10-26', { prayers: { shacharit: 'minyan', mincha: 'alone', maariv: 'shema' } })])
     renderAt('/tabs/stats')
 
     expect(await screen.findByRole('group', { name: 'לפי יום' })).toBeInTheDocument()
     expect(await screen.findByRole('img', { name: /יום שני 26\.10: 1 במניין, 2 ביחידות או ק״ש, מתוך 3/ })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'מדף' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'סימונים' })).toBeInTheDocument()
   })
 
-  it('shows all time since the first record, without the shelves', async () => {
+  it('shows all time since the first record, without the marks', async () => {
     await db.days.bulkPut([
       ...days('2026-09-14', '2026-09-18', { prayers: { shacharit: 'minyan' } }),
       day('2026-10-26', { prayers: { shacharit: 'minyan', mincha: 'alone' } }),
@@ -122,7 +122,7 @@ describe('stats', () => {
     await waitFor(() => expect(cells(totals, 'שחרית')).toEqual(['6', '0', '0', '44']))
     expect(screen.getByRole('group', { name: 'לפי שבוע' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /25\.10–28\.10: 1 במניין, 1 ביחידות או ק״ש, מתוך 9/ })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'מדף' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'סימונים' })).not.toBeInTheDocument()
   })
 
   it('charts a long history by quarter, marking the axis with the year on each first quarter', async () => {
@@ -163,12 +163,12 @@ describe('stats', () => {
     expect(trendTicks()).toEqual(['2015', '2017', '2019', '2021', '2023', '2025'])
   })
 
-  it('leaves days before tracking out of a shelf’s count', async () => {
+  it('leaves days before tracking and an unmarked today out of a row of marks', async () => {
     await db.days.put(day('2026-10-27', { prayers: { shacharit: 'minyan' } }))
     renderAt('/tabs/stats')
 
-    expect(await screen.findByRole('img', { name: '1 מתוך 2 הימים האחרונים במניין' })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: '0 מתוך 2 הימים האחרונים עם לימוד' })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: '1 מתוך יום אחד במניין' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '0 מתוך יום אחד עם לימוד' })).toBeInTheDocument()
   })
 
   it('explains the empty state', async () => {

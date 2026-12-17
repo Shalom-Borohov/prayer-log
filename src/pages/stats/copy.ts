@@ -27,7 +27,7 @@ export const STATS_COPY = {
   streaks: 'רצפים',
   currentStreak: 'נוכחי',
   bestStreak: 'שיא',
-  shelf: 'מדף',
+  marks: 'סימונים',
   insights: 'בקצרה',
   insightLabels: {
     place: 'מקום',

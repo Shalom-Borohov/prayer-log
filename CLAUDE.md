@@ -30,6 +30,7 @@ CI (`.github/workflows/ci.yml`) runs lint, test and build on PRs. `deploy.yml` d
   - New behaviour is added there as a new numbered decision: "(added YYYY-MM-DD, extends/clarifies N)".
   - Check it before changing any status, streak, count or navigation rule.
 - `PRODUCT.md`: product principles. Logging a prayer is one tap, and the app follows native iOS conventions.
+- `design-system/prayer-log/MASTER.md`: the look (Soft UI, light and dark), with its colours and fonts in `tokens.css` and `tokens-dark.css` beside it.
 
 ## Architecture
 
@@ -54,14 +55,14 @@ The code is split into layers, and imports go downward only: `pages` → `data` 
 - **`src/copy/`** and each page's `copy.ts`: every user-visible string is an `as const` copy constant. Strings with values are functions. Don't inline Hebrew text in components.
 - **UI**: Ionic React in iOS mode.
   - Overlays use the hooks (`useIonActionSheet`, `useIonAlert`, `useIonToast`).
-  - Styling is plain CSS with tokens in `theme.css`.
-  - The page `body` is leather, and `index.html` has a static `.status-bar-strip` (styled in `leather-header.css`). iOS 26 colours the installed app's status bar from these, not from `theme-color` (spec decision 20), so keep both. Don't give the strip `pointer-events: none`: Safari then skips it and hazes the top of the header.
+  - Styling is plain CSS. `main.tsx` imports the design system's tokens, then `ionic-colors.css` (Ionic's colour sets) and `theme.css`, which maps the tokens to the app's variables.
+  - The page `body` has the background colour, and `index.html` has a static `.status-bar-strip` (styled in `page-header.css`). iOS 26 colours the installed app's status bar from these, not from `theme-color` (spec decision 20), so keep both. Don't give the strip `pointer-events: none`: Safari then skips it and hazes the top of the header.
 - **`src/navigation/`**: path helpers, and two guards that `main.tsx` installs (spec decision 84). `edgeSwipe.ts` blocks iOS's own edge swipe within 20px of either edge unless the touch starts on a control; `tapGuard.ts` ignores taps while an Ionic page transition animates, for at most 1s.
 - **`src/reminder/`**, **`src/sw.ts`** and **`worker/`**: the evening reminder (spec decision 89).
   - The service worker is built with `injectManifest` from `src/sw.ts`. It keeps the prompt update flow and adds the `push` and `notificationclick` handlers. Its text comes from `src/sw/notification.ts`, and the tap opens היום through `src/sw/openToday.ts`.
   - `useReminderSync` (in `Tabs`) sends the Worker one record whenever the subscription, time or today's completeness changes. A failed sync is kept in `syncFailure.ts` (localStorage). הגדרות and the דיווח sheet show it (spec decision 102).
   - `worker/` is a Cloudflare Worker (cron every 15 minutes, KV `SUBS`) that shares `src/reminder/record.ts` and `src/domain/logicalDay.ts`. `worker/.dev.vars` holds the VAPID private key and is gitignored.
-- **`src/usage/`**: usage tracking with PostHog (spec decision 103), started from `main.tsx` and off unless the build has `VITE_POSTHOG_TOKEN` (set only by `deploy.yml`). `scrubEvent.ts` removes digits and all but a short list of attributes from every event, and `controlNames.ts` names the Ionic controls PostHog can't read. Pages and `components/Shelf` import `NO_CAPTURE_CLASS` from it: a new place that shows typed text, learning or a summary of a day's marks needs it, since Hebrew-letter numbers survive the scrub and PostHog also reports taps and swipes on plain elements.
+- **`src/usage/`**: usage tracking with PostHog (spec decision 103), started from `main.tsx` and off unless the build has `VITE_POSTHOG_TOKEN` (set only by `deploy.yml`). `scrubEvent.ts` removes digits and all but a short list of attributes from every event, and `controlNames.ts` names the Ionic controls PostHog can't read. Pages and `components/MarkBars` import `NO_CAPTURE_CLASS` from it: a new place that shows typed text, learning or a summary of a day's marks needs it, since Hebrew-letter numbers survive the scrub and PostHog also reports taps and swipes on plain elements.
 - **`src/recovery/`**: an error boundary above `IonApp`, and a plain screen with no Ionic and no router that can still export and import a backup and apply a waiting update (spec decisions 32, 42, 43).
 - **`src/appUpdate/`**: the update bar, the "מה חדש" sheet and `changelog.ts`, rendered by `Tabs.tsx` and הגדרות (spec decisions 24, 25). `useAppUpdate` is shared with the recovery screen.
   - `registerType: 'prompt'`, so a new service worker waits until the user taps "עדכון" (`UpdateBar`, through `useRegisterSW`).

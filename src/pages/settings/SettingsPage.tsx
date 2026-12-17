@@ -67,7 +67,7 @@ export function SettingsPage({ tab }: { tab: Tab }) {
 
   return (
     <IonPage>
-      <IonHeader className="leather-header">
+      <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
             <IonBackButton defaultHref={tabPath(tab)} text={COMMON_COPY[tab]} />

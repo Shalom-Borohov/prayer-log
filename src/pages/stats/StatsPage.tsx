@@ -17,7 +17,7 @@ import { periodRange, type StatsPeriod } from '../../domain/totals'
 import { useToday } from '../../hooks/useToday'
 import { STATS_COPY } from './copy'
 import { StatsInsights } from './StatsInsights'
-import { PeriodShelves, PeriodTable, StreakTable } from './StatsTables'
+import { PeriodMarks, PeriodTable, StreakTable } from './StatsTables'
 import { TrendChart } from './TrendChart'
 import './stats.css'
 
@@ -32,14 +32,13 @@ export function StatsPage() {
 
   return (
     <IonPage>
-      <IonHeader className="leather-header">
+      <IonHeader>
         <IonToolbar>
           <SettingsButton tab="stats" />
-          <IonTitle>{COMMON_COPY.stats}</IonTitle>
+          <IonTitle className="main-title">{COMMON_COPY.stats}</IonTitle>
         </IonToolbar>
       </IonHeader>
       <IonContent fullscreen>
-        <div className="leather-pull-down" />
         {records && records.length === 0 && (
           <div className="empty-state">
             <h2>{COMMON_COPY.noData}</h2>
@@ -66,7 +65,7 @@ export function StatsPage() {
             <StatsInsights records={records} range={range} period={period} today={today} />
             <TrendChart records={records} range={range} period={period} today={today} />
             <PeriodTable records={records} range={range} today={today} />
-            {period !== 'all' && <PeriodShelves records={records} range={range} today={today} />}
+            {period !== 'all' && <PeriodMarks records={records} range={range} today={today} />}
             <StreakTable records={records} today={today} />
           </>
         )}

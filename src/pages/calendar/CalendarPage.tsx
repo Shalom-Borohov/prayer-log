@@ -58,9 +58,9 @@ export function CalendarPage() {
 
   return (
     <IonPage>
-      <IonHeader className="leather-header">
+      <IonHeader>
         <IonToolbar>
-          <IonTitle>{COMMON_COPY.calendar}</IonTitle>
+          <IonTitle className="main-title">{COMMON_COPY.calendar}</IonTitle>
           <SettingsButton tab="calendar" />
         </IonToolbar>
       </IonHeader>

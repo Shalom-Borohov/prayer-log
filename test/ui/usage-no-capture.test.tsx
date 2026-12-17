@@ -32,7 +32,7 @@ describe('what usage tracking never reads from a tap', () => {
     expect(await hintRow('גמרא · שבת דף י״ב')).toHaveClass(NO_CAPTURE)
   })
 
-  it('today\'s shelves, streak lines, banner day rows and note field', async () => {
+  it('today\'s streaks, banner day rows, note field and 7-day table', async () => {
     await db.days.bulkPut([
       day('2026-10-25', { prayers: { shacharit: 'minyan' } }),
       day('2026-10-27', { prayers: { shacharit: 'minyan' } }),
@@ -41,20 +41,16 @@ describe('what usage tracking never reads from a tap', () => {
     renderAt('/tabs/today')
 
     expect(await screen.findByText('יום שני 26.10 לא מולא')).toHaveClass(NO_CAPTURE)
-    expect(screen.getByText('2 ימים ברצף')).toHaveClass(NO_CAPTURE)
+    expect(screen.getByRole('img', { name: '2 ימים ברצף' })).toHaveClass(NO_CAPTURE)
     expect(await ionField('הערה')).toHaveClass(NO_CAPTURE)
-
-    const shelves = document.querySelectorAll('.shelf')
-
-    expect(shelves.length).toBeGreaterThan(0)
-    shelves.forEach((shelf) => expect(shelf).toHaveClass(NO_CAPTURE))
+    expect(screen.getByRole('table', { name: '7 הימים האחרונים' }).closest(`.${NO_CAPTURE}`)).not.toBeNull()
   })
 
-  it('the shelves and the trend chart in סטטיסטיקה', async () => {
+  it('the marks and the trend chart in סטטיסטיקה', async () => {
     await db.days.put(day('2026-10-27', { prayers: { shacharit: 'minyan' } }))
     renderAt('/tabs/stats')
 
-    expect(await screen.findByRole('img', { name: '1 מתוך 2 הימים האחרונים במניין' })).toHaveClass(NO_CAPTURE)
+    expect(await screen.findByRole('img', { name: '1 מתוך יום אחד במניין' })).toHaveClass(NO_CAPTURE)
     expect(document.querySelector('.trend-plot')).toHaveClass(NO_CAPTURE)
   })
 

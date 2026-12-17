@@ -1,0 +1,20 @@
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-primary: #E3A678;
+    --color-on-primary: #2B1405;
+    --color-secondary: #D9B45B;
+    --color-on-secondary: #241A02;
+    --color-accent: #8C8FF2;
+    --color-on-accent: #0B0B26;
+    --color-background: #14100D;
+    --color-foreground: #F4EEE8;
+    --color-card: #231C17;
+    --color-card-foreground: #F4EEE8;
+    --color-muted: #2E2620;
+    --color-muted-foreground: #BFB3A8;
+    --color-border: #3D322A;
+    --color-destructive: #F58A82;
+    --color-on-destructive: #2C0705;
+    --color-ring: #E3A678;
+  }
+}
