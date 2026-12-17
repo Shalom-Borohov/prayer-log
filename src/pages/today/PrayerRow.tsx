@@ -1,17 +1,22 @@
+import { IonIcon } from '@ionic/react'
+import { book, bookOutline, people, peopleOutline, person, personOutline } from 'ionicons/icons'
 import type { ReactNode } from 'react'
-import { Shelf } from '../../components/Shelf'
 import { COMMON_COPY } from '../../copy/common'
 import { restorePrayer, setPrayer } from '../../data/repo'
-import { streakLabel } from '../../domain/format'
 import { attendancesFor } from '../../domain/prayersForDay'
-import { type SlotState, shelfLabel } from '../../domain/shelf'
-import type { Attendance, DayRecord, Prayer } from '../../domain/types'
+import { ATTENDANCES, type Attendance, type DayRecord, type Prayer } from '../../domain/types'
 import { useSave } from '../../hooks/useSave'
 import type { OfferUndo } from '../../hooks/useToast'
-import { NO_CAPTURE_CLASS } from '../../usage/usageTracking'
 import { TODAY_COPY } from './copy'
 import { PlaceButton } from './PlaceButton'
+import { StreakBadge } from './StreakBadge'
 import { usePlacePicker } from './usePlacePicker'
+
+const ATTENDANCE_ICONS = {
+  minyan: { idle: peopleOutline, picked: people },
+  alone: { idle: personOutline, picked: person },
+  shema: { idle: bookOutline, picked: book },
+} as const satisfies Record<Attendance, { idle: string; picked: string }>
 
 interface PrayerRowProps {
   date: string
@@ -20,7 +25,6 @@ interface PrayerRowProps {
   rememberedPlace: string | undefined
   knownPlaces: string[]
   streak: number | null
-  slots: SlotState[] | null
   offerUndo: OfferUndo
   children?: ReactNode
 }
@@ -32,13 +36,13 @@ export function PrayerRow({
   rememberedPlace,
   knownPlaces,
   streak,
-  slots,
   offerUndo,
   children,
 }: PrayerRowProps) {
   const label = COMMON_COPY.prayers[prayer]
   const attendance = record?.prayers[prayer]
   const place = record?.places?.[prayer]
+  const offered = attendancesFor(prayer)
   const pickPlace = usePlacePicker(date, prayer, knownPlaces)
   const save = useSave()
 
@@ -61,31 +65,37 @@ export function PrayerRow({
   }
 
   return (
-    <section className={`day-row hue-${prayer}`} role="group" aria-label={label}>
-      <div className="day-row-top">
-        <div className="day-row-title">
-          <div className="day-row-name">
-            <h2>{label}</h2>
-            {attendance === 'minyan' && place && (
-              <PlaceButton prayer={prayer} place={place} onClick={() => pickPlace(place)} />
-            )}
-          </div>
-          {streak !== null && <p className={NO_CAPTURE_CLASS}>{streakLabel(streak)}</p>}
+    <section className="day-row prayer-row" role="group" aria-label={label}>
+      <div className="prayer-name">
+        <div className="day-row-heading">
+          <h2>{label}</h2>
+          {streak !== null && <StreakBadge streak={streak} />}
         </div>
-        {slots && <Shelf slots={slots} label={shelfLabel(slots, prayer)} stamp />}
+        {attendance === 'minyan' && place && (
+          <PlaceButton prayer={prayer} place={place} onClick={() => pickPlace(place)} />
+        )}
       </div>
       <div className="attendance">
-        {attendancesFor(prayer).map((option) => (
-          <button
-            key={option}
-            type="button"
-            className={`attendance-${option}`}
-            aria-pressed={attendance === option}
-            onClick={() => mark(option)}
-          >
-            {COMMON_COPY.attendance[option]}
-          </button>
-        ))}
+        {ATTENDANCES.map((option) => {
+          if (!offered.includes(option)) {
+            return <span key={option} aria-hidden="true" />
+          }
+
+          const picked = attendance === option
+
+          return (
+            <button
+              key={option}
+              type="button"
+              className={`attendance-${option}`}
+              aria-pressed={picked}
+              onClick={() => mark(option)}
+            >
+              <IonIcon icon={ATTENDANCE_ICONS[option][picked ? 'picked' : 'idle']} aria-hidden="true" />
+              <span>{COMMON_COPY.attendance[option]}</span>
+            </button>
+          )
+        })}
       </div>
       {children}
     </section>

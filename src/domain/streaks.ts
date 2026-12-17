@@ -1,8 +1,8 @@
 import { addDays } from './logicalDay'
-import { slotFor } from './shelf'
+import { markOf } from './trackMarks'
 import type { DayRecord, Streak, StreakKey } from './types'
 
-const qualifies = (record: DayRecord, key: StreakKey) => slotFor(record, key) === 'gold'
+const qualifies = (record: DayRecord, key: StreakKey) => markOf(record, key) === 'done'
 
 function streakOf(dates: string[], date: string, today: string): Streak {
   let run = 0

@@ -6,10 +6,8 @@
   touch-action: manipulation;
 }
 
-.learning-row:focus-visible,
-.add-learning:focus-visible {
-  outline: 2px solid var(--ion-color-primary);
-  outline-offset: -2px;
+.learning-row:focus-visible {
+  outline-offset: -3px;
 }
 
 .learning-row {
@@ -64,10 +62,13 @@ ion-picker.learning-picker {
   display: grid;
   place-items: center;
   flex: none;
-  width: 44px;
-  height: 44px;
-  margin-inline-end: -10px;
-  color: var(--ion-color-primary);
+  width: 62px;
+  height: var(--choice-height);
+  border: 1px solid var(--app-separator);
+  border-radius: var(--choice-radius);
+  background: var(--control-surface);
+  box-shadow: var(--shadow-control);
+  color: var(--color-primary);
   font-size: 24px;
   transition: scale var(--press-duration) var(--ease-out);
 }

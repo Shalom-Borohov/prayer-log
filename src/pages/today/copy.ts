@@ -27,4 +27,11 @@ export const TODAY_COPY = {
   mergePlaces: (from: string, to: string) => `${from} ו${to} יהיו מקום אחד בכל הימים`,
   mergePlacesConfirm: 'איחוד',
   save: 'שמירה',
+  lastDays: (count: number) => `${count} הימים האחרונים`,
+  marked: 'סומן',
+  legend: 'מקרא',
+  markGroup: (state: string, days: string[]) => `${state}: ${days.join(', ')}`,
+  shortCount: (done: number, total: number) => `${done}/${total}`,
+  minyanCount: (done: number, total: number) => `${COMMON_COPY.outOf(done, total)} ${COMMON_COPY.attendance.minyan}`,
+  legendCount: (label: string, count: number | string) => `${label} ${count}`,
 } as const

@@ -1,29 +1,19 @@
 import { IonItem } from '@ionic/react'
 import { useId } from 'react'
 import { CountOf } from '../../components/CountOf'
-import { Shelf } from '../../components/Shelf'
+import { MarkBars } from '../../components/MarkBars'
 import { COMMON_COPY } from '../../copy/common'
 import { hasLearningLog } from '../../domain/learningLog'
-import { daysInRange } from '../../domain/logicalDay'
 import { isShemaPrayer } from '../../domain/prayersForDay'
-import { shelfLabel, shelfSlots } from '../../domain/shelf'
 import { streaks } from '../../domain/streaks'
+import { marksLabel, trackMarks } from '../../domain/trackMarks'
 import type { DateRange } from '../../domain/totals'
 import { periodTotals } from '../../domain/totals'
-import { DAILY_PRAYERS, type DayRecord, PRAYERS, type Prayer, type StreakKey, WORN_ITEMS } from '../../domain/types'
+import { DAILY_PRAYERS, type DayRecord, PRAYERS, type StreakKey, WORN_ITEMS } from '../../domain/types'
 import { LEARNING_LOG_PATH } from '../../navigation/paths'
 import { STATS_COPY } from './copy'
 
 const STREAK_KEYS: StreakKey[] = [...DAILY_PRAYERS, 'torah']
-
-function RowHeader({ hue }: { hue: Prayer | 'torah' }) {
-  return (
-    <th scope="row">
-      <i className={`spine spine-gold hue-${hue}`} aria-hidden="true" />
-      {COMMON_COPY.tracks[hue]}
-    </th>
-  )
-}
 
 interface PeriodProps {
   records: DayRecord[]
@@ -44,7 +34,7 @@ export function PeriodTable({ records, range, today }: PeriodProps) {
         {STATS_COPY.byPrayer}
       </h3>
       {countedPrayers.length === 0 ? (
-        <p className="period-empty">{COMMON_COPY.noData}</p>
+        <p className="inset-group period-empty">{COMMON_COPY.noData}</p>
       ) : (
         <table className="ruled-table stats-table" aria-labelledby={headingId}>
           <thead>
@@ -59,7 +49,7 @@ export function PeriodTable({ records, range, today }: PeriodProps) {
           <tbody>
             {countedPrayers.map((prayer) => (
               <tr key={prayer}>
-                <RowHeader hue={prayer} />
+                <th scope="row">{COMMON_COPY.tracks[prayer]}</th>
                 <td>{totals.perPrayer[prayer].minyan}</td>
                 <td>{totals.perPrayer[prayer].alone}</td>
                 <td>{isShemaPrayer(prayer) ? totals.perPrayer[prayer].shema : STATS_COPY.notApplicable}</td>
@@ -130,7 +120,7 @@ export function StreakTable({ records, today }: { records: DayRecord[]; today: s
         <tbody>
           {STREAK_KEYS.map((key) => (
             <tr key={key}>
-              <RowHeader hue={key} />
+              <th scope="row">{COMMON_COPY.tracks[key]}</th>
               <td>{byKey[key].current}</td>
               <td>{byKey[key].best}</td>
             </tr>
@@ -141,24 +131,19 @@ export function StreakTable({ records, today }: { records: DayRecord[]; today: s
   )
 }
 
-export function PeriodShelves({ records, range, today }: PeriodProps) {
-  const end = range.to < today ? range.to : today
-  const count = daysInRange(range.from, end).length
+export function PeriodMarks({ records, range, today }: PeriodProps) {
+  const shown = { from: range.from, to: range.to < today ? range.to : today }
 
   return (
     <>
-      <h3 className="group-label">{STATS_COPY.shelf}</h3>
+      <h3 className="group-label">{STATS_COPY.marks}</h3>
       <div className="inset-group">
-        {STREAK_KEYS.map((key) => {
-          const slots = shelfSlots(records, key, end, count)
-
-          return (
-            <div key={key} className={`shelf-row hue-${key}`}>
-              <span>{COMMON_COPY.tracks[key]}</span>
-              <Shelf slots={slots} label={shelfLabel(slots, key)} />
-            </div>
-          )
-        })}
+        {trackMarks(records, STREAK_KEYS, shown, today).map(({ track, marks }) => (
+          <div key={track} className="marks-row">
+            <span>{COMMON_COPY.tracks[track]}</span>
+            <MarkBars bars={marks.map((mark) => ({ track, mark }))} label={marksLabel(marks, track)} />
+          </div>
+        ))}
       </div>
     </>
   )

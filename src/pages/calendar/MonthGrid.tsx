@@ -3,12 +3,15 @@ import { MARKS_SEPARATOR, dayMarks } from '../../domain/dayMarks'
 import { shortWeekday, weekdayName } from '../../domain/format'
 import { MAQAF, hebrewDateLabel, hebrewDayNumber, weeklyParsha } from '../../domain/hebrewCalendar'
 import { daysInRange, isSaturday, monthEnd, parseIsoDate } from '../../domain/logicalDay'
-import { prayersForDay, wornItemsForDay } from '../../domain/prayersForDay'
-import { slotFor } from '../../domain/shelf'
+import { wornItemsForDay } from '../../domain/prayersForDay'
 import { trackingStart, weekRange } from '../../domain/totals'
-import { type DayRecord, WORN_AT_PRAYER, WORN_ITEMS } from '../../domain/types'
+import { trackMark } from '../../domain/trackMarks'
+import { type DayRecord, PRAYERS, WORN_ITEMS } from '../../domain/types'
 import { NO_CAPTURE_CLASS } from '../../usage/usageTracking'
+import { MarkBars } from '../../components/MarkBars'
 import { CALENDAR_COPY } from './copy'
+
+const DAY_TRACKS = [...PRAYERS, 'torah'] as const
 
 const withBreaksAfterMaqaf = (name: string) =>
   name.split(MAQAF).flatMap((part, index) => (index === 0 ? [part] : [MAQAF, <wbr key={index} />, part]))
@@ -36,7 +39,7 @@ export function MonthGrid({ month, today, records, holidayDates, onOpen }: Month
   const weekdayHeaders = daysInRange(firstWeek.from, firstWeek.to)
 
   return (
-    <div className="month-grid">
+    <div className="inset-group month-grid">
       {weekdayHeaders.map((date) => (
         <span key={date} className="month-weekday" aria-hidden="true">
           {shortWeekday(date)}
@@ -48,8 +51,6 @@ export function MonthGrid({ month, today, records, holidayDates, onOpen }: Month
       {monthDates.map((date) => {
         const dayNumber = parseIsoDate(date).getDate()
         const record = recordsByDate.get(date)
-        const prayers = prayersForDay(date)
-        const tracked = trackedFrom !== null && date >= trackedFrom
         const markedWorn = wornItemsForDay(date).filter((item) => record?.[item])
         const parsha = isSaturday(date) ? weeklyParsha(date) : null
         const weekday = weekdayName(date)
@@ -71,12 +72,8 @@ export function MonthGrid({ month, today, records, holidayDates, onOpen }: Month
           >
             <span className="month-day-number">{dayNumber}</span>{' '}
             <span className="month-day-hebrew">{hebrewDayNumber(date)}</span>
-            <span className="month-day-spines" aria-hidden="true">
-              {[...prayers, 'torah' as const].map((track) => (
-                <i key={track} className={`spine hue-${track} spine-${tracked ? slotFor(record, track) : 'none'}`} />
-              ))}
-            </span>
-            <span className={`month-day-worn hue-${WORN_AT_PRAYER}`} aria-hidden="true">
+            <MarkBars bars={DAY_TRACKS.map((track) => ({ track, mark: trackMark(recordsByDate, track, date, today, trackedFrom) }))} />
+            <span className="month-day-worn" aria-hidden="true">
               {WORN_ITEMS.map((item) => (
                 <i key={item} className={`worn-mark worn-mark-${item}${markedWorn.includes(item) ? ' is-marked' : ''}`} />
               ))}

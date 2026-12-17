@@ -59,14 +59,19 @@ describe('calendar', () => {
     )
   })
 
-  it('draws a ק״ש בלבד mark as a short spine', async () => {
-    await db.days.put(day('2026-10-20', { prayers: { shacharit: 'shema', maariv: 'minyan' } }))
+  it('draws a bar by state in each of the five fixed places', async () => {
+    await db.days.put(day('2026-10-20', { prayers: { shacharit: 'shema', mincha: 'alone', maariv: 'minyan' } }))
     renderAt('/tabs/calendar')
 
-    const shortSpines = (await cell(20)).querySelectorAll('.spine-short')
+    const bars = Array.from((await cell(20)).querySelectorAll('.mark-bar'), (bar) => bar.className)
 
-    expect(shortSpines).toHaveLength(1)
-    expect(shortSpines[0]).toHaveClass('hue-shacharit')
+    expect(bars).toEqual([
+      'mark-bar bar-shema bar-track-shacharit',
+      'mark-bar bar-none bar-track-musaf',
+      'mark-bar bar-alone bar-track-mincha',
+      'mark-bar bar-done bar-track-maariv',
+      'mark-bar bar-missed bar-track-torah',
+    ])
   })
 
   it('draws a mark for each of תפילין and טלית on a day with both', async () => {
@@ -75,7 +80,6 @@ describe('calendar', () => {
 
     const dayCell = await cell(20)
 
-    expect(dayCell.querySelector('.month-day-worn')).toHaveClass('hue-shacharit')
     expect(dayCell.querySelector('.worn-mark-tefillin')).toHaveClass('is-marked')
     expect(dayCell.querySelector('.worn-mark-tallit')).toHaveClass('is-marked')
   })
@@ -100,13 +104,13 @@ describe('calendar', () => {
     expect(blankDay.querySelectorAll('.is-marked')).toHaveLength(0)
   })
 
-  it('shows the mark alongside dashed spines on a day with only תפילין', async () => {
+  it('shows the mark alongside unmarked bars on a day with only תפילין', async () => {
     await db.days.put(day('2026-10-20', { tefillin: true }))
     renderAt('/tabs/calendar')
 
     const dayCell = await cell(20)
 
-    expect(dayCell.querySelectorAll('.spine-empty')).toHaveLength(4)
+    expect(dayCell.querySelectorAll('.bar-missed')).toHaveLength(4)
     expect(dayCell.querySelector('.worn-mark-tefillin')).toHaveClass('is-marked')
   })
 
@@ -120,12 +124,13 @@ describe('calendar', () => {
     expect(shabbat.querySelector('.worn-mark-tallit')).toHaveClass('is-marked')
   })
 
-  it('leaves days before tracking started without slots', async () => {
+  it('leaves days before tracking started and an unmarked today without bars', async () => {
     await db.days.put(day('2026-10-15', { prayers: { shacharit: 'minyan' } }))
     renderAt('/tabs/calendar')
 
-    expect((await cell(14)).querySelectorAll('.spine-none')).toHaveLength(4)
-    expect((await cell(16)).querySelectorAll('.spine-empty')).toHaveLength(4)
+    expect((await cell(14)).querySelectorAll('.bar-none')).toHaveLength(5)
+    expect((await cell(16)).querySelectorAll('.bar-missed')).toHaveLength(4)
+    expect((await cell(28)).querySelectorAll('.bar-pending')).toHaveLength(4)
   })
 
   it('opens a past day to edit it', async () => {

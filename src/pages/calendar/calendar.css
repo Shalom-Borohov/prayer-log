@@ -2,10 +2,7 @@
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
-  margin: 16px;
   padding: 10px 8px 12px;
-  border-radius: var(--group-radius);
-  background: var(--ion-item-background);
 }
 
 .month-weekday {
@@ -35,7 +32,7 @@
   color: var(--app-label-tertiary);
 }
 
-.month-day:disabled .month-day-spines,
+.month-day:disabled .mark-bars,
 .month-day:disabled .month-day-worn {
   visibility: hidden;
 }
@@ -45,8 +42,7 @@
 }
 
 .month-day:focus-visible {
-  outline: 2px solid var(--ion-color-primary);
-  outline-offset: -2px;
+  outline-offset: -3px;
 }
 
 .month-day-number {
@@ -61,8 +57,8 @@
 
 .month-day.is-today .month-day-number {
   border-radius: 50%;
-  background: var(--leather-band);
-  color: var(--gold-leaf);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font-weight: 700;
 }
 
@@ -78,18 +74,9 @@
   font-weight: 700;
 }
 
-.month-day-spines {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
+.month-day .mark-bars {
+  --bar-width: 5px;
   margin-top: 4px;
-}
-
-.month-day-spines .spine {
-  --gold-band: 3px;
-  --spine-height: 14px;
-  width: 4px;
-  border-radius: 1px;
 }
 
 .month-day-worn {
@@ -113,7 +100,7 @@
 }
 
 .worn-mark.is-marked {
-  background: var(--hue);
+  background: var(--color-primary);
 }
 
 .worn-mark-tefillin {

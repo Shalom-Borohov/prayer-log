@@ -1,70 +1,50 @@
 @font-face {
-  font-family: 'Frank Ruhl Libre';
+  font-family: 'Noto Sans Hebrew';
   font-style: normal;
-  font-weight: 700;
   font-display: block;
-  src: url('@fontsource/frank-ruhl-libre/files/frank-ruhl-libre-hebrew-700-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  src: url('@fontsource-variable/noto-sans-hebrew/files/noto-sans-hebrew-hebrew-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+
+@font-face {
+  font-family: 'Noto Sans Hebrew';
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/noto-sans-hebrew/files/noto-sans-hebrew-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
-  --ion-font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Arial Hebrew', sans-serif;
+  --ion-font-family: var(--font-body);
   --app-focus-zoom-safe-text-size: 16px;
 
-  --ion-color-primary: #8a5a12;
-  --ion-color-primary-rgb: 138, 90, 18;
-  --ion-color-primary-contrast: #ffffff;
-  --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #794f10;
-  --ion-color-primary-tint: #966b2a;
+  --ion-item-background: var(--color-card);
+  --ion-tab-bar-background: var(--color-card);
 
-  --ion-background-color: #f2f2f7;
-  --ion-background-color-rgb: 242, 242, 247;
-  --ion-item-background: #ffffff;
-  --ion-tab-bar-background: #f9f9f9;
+  --group-radius: 12px;
 
-  --title-face: 'Frank Ruhl Libre', var(--ion-font-family);
-  --group-radius: 14px;
+  --app-label: var(--color-foreground);
+  --app-label-secondary: var(--color-muted-foreground);
+  --app-label-tertiary: var(--color-muted-foreground);
+  --app-separator: var(--color-border);
+  --app-fill: var(--color-muted);
 
-  --app-label: #000000;
-  --app-label-secondary: rgba(60, 60, 67, 0.75);
-  --app-label-tertiary: rgba(60, 60, 67, 0.3);
-  --app-separator: rgba(60, 60, 67, 0.29);
-  --app-fill: rgba(118, 118, 128, 0.12);
+  --control-surface: var(--color-card);
+  --shadow-card: 0 1px 2px rgb(146 64 14 / 0.08), 0 4px 14px rgb(146 64 14 / 0.09);
+  --shadow-control: 0 1px 2px rgb(146 64 14 / 0.12), 0 2px 5px rgb(146 64 14 / 0.07);
+  --shadow-picked: 0 1px 2px rgb(15 23 42 / 0.2), 0 3px 8px rgb(15 23 42 / 0.16);
 
-  --leather-band: #2b2320;
-  --leather-plain: var(--leather-band);
-  --leather-band-text: #e8d7ad;
-  --on-leather: #ffffff;
-  --gold-leaf: #e2c27a;
-  --gold: #a87a1f;
-
-  --leather-shacharit-deep: #1f4d3a;
-  --leather-musaf-deep: #5b3a6b;
-  --leather-mincha-deep: #7a2430;
-  --leather-maariv-deep: #1e3355;
-  --leather-torah-deep: #6b4423;
-
-  --leather-shacharit: var(--leather-shacharit-deep);
-  --leather-musaf: var(--leather-musaf-deep);
-  --leather-mincha: var(--leather-mincha-deep);
-  --leather-maariv: var(--leather-maariv-deep);
-  --leather-torah: var(--leather-torah-deep);
-
-  --leather-shacharit-ink: var(--leather-shacharit-deep);
-  --leather-musaf-ink: var(--leather-musaf-deep);
-  --leather-mincha-ink: var(--leather-mincha-deep);
-  --leather-maariv-ink: var(--leather-maariv-deep);
-
-  --choice-height: 40px;
-  --choice-radius: 20px;
+  --choice-height: 44px;
+  --choice-radius: 10px;
   --choice-gap: 8px;
-  --choice-outline-share: 40%;
-  --choice-outline-neutral: rgba(60, 60, 67, 0.3);
 
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --press-scale: 0.96;
-  --press-duration: 150ms;
+  --press-duration: 220ms;
+  --pick-duration: 150ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -76,54 +56,25 @@
 @media (prefers-color-scheme: dark) {
   :root,
   :root.ios {
-    --ion-color-primary: #d9ae4e;
-    --ion-color-primary-rgb: 217, 174, 78;
-    --ion-color-primary-contrast: #000000;
-    --ion-color-primary-contrast-rgb: 0, 0, 0;
-    --ion-color-primary-shade: #bf9945;
-    --ion-color-primary-tint: #ddb660;
-
-    --ion-background-color: #000000;
-    --ion-background-color-rgb: 0, 0, 0;
-    --ion-item-background: #1d1a17;
-    --ion-tab-bar-background: #15120f;
-
-    --app-label: #ffffff;
-    --app-label-secondary: rgba(235, 235, 245, 0.6);
-    --app-label-tertiary: rgba(235, 235, 245, 0.3);
-    --app-separator: rgba(130, 112, 92, 0.5);
-    --app-fill: rgba(118, 118, 128, 0.24);
-
-    --leather-band: #1f1916;
-    --leather-plain: #806a5b;
-    --gold: #d9ae4e;
-
-    --leather-shacharit: #3e7a5e;
-    --leather-musaf: #8a63a0;
-    --leather-mincha: #b04a57;
-    --leather-maariv: #4a6a9e;
-    --leather-torah: #a0703f;
-
-    --leather-shacharit-ink: #8fc4ab;
-    --leather-musaf-ink: #c9a6dc;
-    --leather-mincha-ink: #e69aa3;
-    --leather-maariv-ink: #a3b9e2;
-
-    --choice-outline-share: 70%;
-    --choice-outline-neutral: rgba(235, 225, 210, 0.28);
+    --ion-item-background: var(--color-card);
+    --control-surface: var(--color-muted);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-control: 0 1px 2px rgb(0 0 0 / 0.35);
+    --shadow-picked: 0 1px 3px rgb(0 0 0 / 0.5);
   }
 }
 
 @media (prefers-color-scheme: dark) {
-  ion-modal {
-    --ion-background-color: #1d1a17;
-    --ion-background-color-rgb: 29, 26, 23;
-    --ion-item-background: #2b2723;
+  :root.ios ion-modal {
+    --ion-background-color: var(--color-card);
+    --ion-background-color-rgb: 35, 28, 23;
+    --ion-item-background: var(--color-muted);
+    --ion-toolbar-background: var(--color-card);
   }
 }
 
 body {
-  background: var(--leather-band);
+  background: var(--color-background);
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -150,35 +101,6 @@ textarea {
 
 ::selection {
   background: rgba(var(--ion-color-primary-rgb), 0.3);
-}
-
-.hue-shacharit {
-  --hue: var(--leather-shacharit);
-  --hue-deep: var(--leather-shacharit-deep);
-  --hue-ink: var(--leather-shacharit-ink);
-}
-
-.hue-musaf {
-  --hue: var(--leather-musaf);
-  --hue-deep: var(--leather-musaf-deep);
-  --hue-ink: var(--leather-musaf-ink);
-}
-
-.hue-mincha {
-  --hue: var(--leather-mincha);
-  --hue-deep: var(--leather-mincha-deep);
-  --hue-ink: var(--leather-mincha-ink);
-}
-
-.hue-maariv {
-  --hue: var(--leather-maariv);
-  --hue-deep: var(--leather-maariv-deep);
-  --hue-ink: var(--leather-maariv-ink);
-}
-
-.hue-torah {
-  --hue: var(--leather-torah);
-  --hue-deep: var(--leather-torah-deep);
 }
 
 ion-content::part(scroll) {
@@ -264,23 +186,35 @@ ion-datetime-button::part(native)::after {
 }
 
 ion-list.list-ios.list-inset {
+  border: 1px solid var(--color-border);
   border-radius: var(--group-radius);
+  box-shadow: var(--shadow-card);
 }
 
 .inset-group {
   margin: 16px;
+  border: 1px solid var(--color-border);
   border-radius: var(--group-radius);
   overflow: hidden;
   background: var(--ion-item-background);
+  box-shadow: var(--shadow-card);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
 }
 
 .ruled-table {
   width: calc(100% - 32px);
   margin: 0 16px 24px;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--color-border);
   border-radius: var(--group-radius);
   overflow: hidden;
   background: var(--ion-item-background);
+  box-shadow: var(--shadow-card);
   font-size: 1.0625rem;
   font-variant-numeric: tabular-nums;
 }
@@ -288,7 +222,7 @@ ion-list.list-ios.list-inset {
 .ruled-table th,
 .ruled-table td {
   padding: 11px 16px;
-  border-bottom: 0.5px solid var(--app-separator);
+  border-bottom: 1px solid var(--app-separator);
   text-align: start;
   font-weight: 400;
 }

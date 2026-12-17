@@ -10,6 +10,26 @@ import { currentPath, renderAt } from '../helpers/renderAt'
 
 const wednesday = new Date(2026, 9, 28, 10).getTime()
 
+function weekRows(table: HTMLElement) {
+  return within(table)
+    .getAllByRole('row')
+    .map((weekRow) => {
+      const [marks, count] = within(weekRow).getAllByRole('cell')
+
+      return [
+        within(weekRow).getByRole('rowheader').textContent,
+        within(marks).queryByRole('img')?.getAttribute('aria-label') ?? null,
+        count.textContent,
+        within(count).getByRole('img').getAttribute('aria-label'),
+      ]
+    })
+}
+
+const legendItems = () =>
+  within(screen.getByRole('list', { name: 'מקרא' }))
+    .getAllByRole('listitem')
+    .map((item) => item.textContent)
+
 describe('today', () => {
   beforeEach(resetDb)
   freezeDate(wednesday)
@@ -71,16 +91,6 @@ describe('today', () => {
     await waitFor(async () => expect(await db.days.get('2026-10-28')).toBeUndefined())
   })
 
-  it('shelves a ק״ש בלבד day as a short spine', async () => {
-    renderAt('/tabs/today')
-
-    await markIn('ערבית', 'ק״ש בלבד')
-
-    await waitFor(async () =>
-      expect(within(await row('ערבית')).getByRole('img').lastElementChild).toHaveClass('spine-short'),
-    )
-  })
-
   it('records wearing תפילין in the שחרית row and clears it with a second tap', async () => {
     renderAt('/tabs/today')
 
@@ -108,45 +118,23 @@ describe('today', () => {
     expect(within(shacharit).queryByRole('checkbox', { name: 'תפילין' })).not.toBeInTheDocument()
   })
 
-  it('stamps today’s spine only when the tap marks it במניין', async () => {
-    await db.days.put(day('2026-10-28', { prayers: { maariv: 'minyan' } }))
-    renderAt('/tabs/today')
-
-    const lastSpine = async (label: string) => within(await row(label)).getByRole('img').lastElementChild
-
-    await waitFor(async () => expect(await lastSpine('ערבית')).toHaveClass('spine-gold'))
-    expect(await lastSpine('ערבית')).not.toHaveClass('spine-stamp')
-
-    await markInMinyanSkippingPlace('שחרית')
-
-    await waitFor(async () => expect(await lastSpine('שחרית')).toHaveClass('spine-gold', 'spine-stamp'))
-  })
-
-  it('names a prayer’s shelf by the days since tracking started', async () => {
-    await db.days.put(day('2026-10-27', { prayers: { shacharit: 'minyan' } }))
-    renderAt('/tabs/today')
-
-    expect(
-      await within(await row('שחרית')).findByRole('img', { name: '1 מתוך 2 הימים האחרונים במניין' }),
-    ).toBeInTheDocument()
-  })
-
-  it('shows each prayer streak, counting a still-blank today', async () => {
+  it('shows each prayer streak, counting a still-blank today, and nothing at 0', async () => {
     await db.days.bulkPut([
       ...days('2026-10-24', '2026-10-27', { prayers: { shacharit: 'minyan' } }),
       day('2026-10-27', { prayers: { shacharit: 'minyan', mincha: 'alone' } }),
     ])
     renderAt('/tabs/today')
 
-    expect(within(await row('שחרית')).getByText('4 ימים ברצף')).toBeInTheDocument()
-    expect(within(await row('מנחה')).getByRole('paragraph')).toBeEmptyDOMElement()
+    expect(await within(await row('שחרית')).findByRole('img', { name: '4 ימים ברצף' })).toBeInTheDocument()
+    expect(within(await row('מנחה')).queryByRole('img')).not.toBeInTheDocument()
   })
 
-  it('shows no streak text on the Torah row once its streak is broken', async () => {
+  it('shows no streak on the Torah row once its streak is broken', async () => {
     await db.days.bulkPut([day('2026-10-25', { torah: true }), day('2026-10-26', { prayers: { shacharit: 'minyan' } })])
     renderAt('/tabs/today')
 
-    expect(within(await row('תורה')).getByRole('paragraph')).toBeEmptyDOMElement()
+    await screen.findByRole('table')
+    expect(within(await row('תורה')).queryByRole('img')).not.toBeInTheDocument()
   })
 
   it('shows מוסף on שבת', async () => {
@@ -174,21 +162,30 @@ describe('today', () => {
     await waitFor(async () => expect((await db.days.get('2026-10-28'))?.torahNote).toBe('דף יומי ברכות ה׳'))
   })
 
-  it('sums the week so far', async () => {
+  it('marks the last 7 days by weekday, leaving out days before tracking and an unmarked today', async () => {
     await db.days.bulkPut([
       day('2026-10-25', { prayers: allMinyan, torah: true }),
       day('2026-10-26', { prayers: { shacharit: 'minyan', mincha: 'alone' } }),
     ])
     renderAt('/tabs/today')
 
-    const week = await screen.findByRole('table', { name: 'השבוע' })
+    const table = await screen.findByRole('table', { name: '7 הימים האחרונים' })
 
-    await waitFor(() => expect(within(week).getByText('4 מתוך 9')).toBeInTheDocument())
-    expect(within(week).getByText('1')).toBeInTheDocument()
-    expect(within(week).getByText('1 מתוך 3')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(weekRows(table)).toEqual([
+        ['שחרית', 'במניין: יום ראשון, יום שני · לא סומן: יום שלישי', '2/3', '2 מתוך 3 במניין'],
+        ['מוסף', null, '–', 'עוד אין נתונים'],
+        ['מנחה', 'במניין: יום ראשון · ביחידות: יום שני · לא סומן: יום שלישי', '1/3', '1 מתוך 3 במניין'],
+        ['ערבית', 'במניין: יום ראשון · לא סומן: יום שני, יום שלישי', '1/3', '1 מתוך 3 במניין'],
+        ['תורה', 'סומן: יום ראשון · לא סומן: יום שני, יום שלישי', '1/3', '1 מתוך 3'],
+        ['תפילין', 'לא סומן: יום ראשון, יום שני, יום שלישי', '0/3', '0 מתוך 3'],
+        ['טלית', 'לא סומן: יום ראשון, יום שני, יום שלישי', '0/3', '0 מתוך 3'],
+      ]),
+    )
+    expect(legendItems()).toEqual(['במניין 4 מתוך 9', 'ביחידות 1', 'ק״ש בלבד 0', 'לא סומן 4'])
   })
 
-  it('sums ק״ש בלבד, תפילין and טלית for the week, with תפילין skipping שבת', async () => {
+  it('titles a past day’s 7 days by their dates, with תפילין skipping שבת', async () => {
     await db.days.bulkPut([
       day('2026-10-22', {
         prayers: { shacharit: 'minyan', mincha: 'alone', maariv: 'shema' },
@@ -201,26 +198,20 @@ describe('today', () => {
     ])
     renderAt('/tabs/today/2026-10-24')
 
-    const week = await screen.findByRole('table', { name: '18.10–24.10' })
-
-    const weekRows = () =>
-      within(week)
-        .getAllByRole('row')
-        .map((weekRow) => [
-          within(weekRow).getByRole('rowheader').textContent,
-          within(weekRow).getByRole('cell').textContent,
-        ])
+    const table = await screen.findByRole('table', { name: '18.10–24.10' })
 
     await waitFor(() =>
-      expect(weekRows()).toEqual([
-        ['במניין', '3 מתוך 10'],
-        ['ביחידות', '1'],
-        ['ק״ש בלבד', '2'],
-        ['תפילין', '1 מתוך 2'],
-        ['טלית', '2 מתוך 3'],
-        ['למדתי תורה', '1 מתוך 3'],
+      expect(weekRows(table)).toEqual([
+        ['שחרית', 'במניין: יום חמישי, שבת · ק״ש בלבד: יום שישי', '2/3', '2 מתוך 3 במניין'],
+        ['מוסף', 'במניין: שבת', '1/1', '1 מתוך 1 במניין'],
+        ['מנחה', 'ביחידות: יום חמישי · לא סומן: יום שישי, שבת', '0/3', '0 מתוך 3 במניין'],
+        ['ערבית', 'ק״ש בלבד: יום חמישי · לא סומן: יום שישי, שבת', '0/3', '0 מתוך 3 במניין'],
+        ['תורה', 'סומן: יום חמישי · לא סומן: יום שישי, שבת', '1/3', '1 מתוך 3'],
+        ['תפילין', 'סומן: יום חמישי · לא סומן: יום שישי', '1/2', '1 מתוך 2'],
+        ['טלית', 'סומן: יום חמישי, שבת · לא סומן: יום שישי', '2/3', '2 מתוך 3'],
       ]),
     )
+    expect(legendItems()).toEqual(['במניין 3 מתוך 10', 'ביחידות 1', 'ק״ש בלבד 2', 'לא סומן 4'])
   })
 
   it('steps back through past days but never into the future', async () => {
