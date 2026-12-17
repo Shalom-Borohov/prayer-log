@@ -8,7 +8,7 @@ import { resetDb } from '../helpers/db'
 import { allMinyan, day, days } from '../helpers/days'
 import { element } from '../helpers/dom'
 import { animatedIn, expanderOf } from '../helpers/expanders'
-import { buttonByLabel, expectInOrder, ionElement } from '../helpers/ionic'
+import { expectInOrder, ionElement, tabButton } from '../helpers/ionic'
 import { alertShown, clickAlertButton, overlaysSettled, toasts } from '../helpers/overlays'
 import { renderAt } from '../helpers/renderAt'
 
@@ -19,7 +19,7 @@ const logged = days('2026-10-28', '2026-11-05', { prayers: allMinyan })
 const dayContentLoaded = () => ionElement('.inset-group')
 
 async function importFileExportedAt(exportedAt: number) {
-  renderAt('/tabs/stats/settings')
+  renderAt('/tabs/settings')
   await screen.findByText('ייבוא גיבוי')
 
   const shown = alertShown()
@@ -157,7 +157,7 @@ describe('the backup reminder', () => {
 
     renderAt('/tabs/today')
     await screen.findByText(NEVER_LABEL)
-    fireEvent.click(await buttonByLabel('הגדרות'))
+    fireEvent.click(tabButton('הגדרות'))
 
     const exportRow = await screen.findByText('ייצוא גיבוי')
 
@@ -171,21 +171,21 @@ describe('the backup reminder', () => {
 
 describe('the last backup line in הגדרות', () => {
   it('says when there has never been a backup', async () => {
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
 
     expect(await screen.findByText(NEVER_LABEL)).toBeVisible()
   })
 
   it('shows the time of the last backup', async () => {
     saveLastBackup(new Date(2026, 10, 5, 9, 30).getTime())
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
 
     expect(await screen.findByText('גיבוי אחרון: 5.11.2026 09:30')).toBeVisible()
   })
 
   it('updates after an export', async () => {
     stubShare(() => Promise.resolve())
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
 
     fireEvent.click(await screen.findByText('ייצוא גיבוי'))
 
@@ -197,7 +197,7 @@ describe('the last backup line in הגדרות', () => {
 
     Object.assign(navigator, { canShare: () => false })
     Object.assign(URL, { createObjectURL: () => 'blob:backup', revokeObjectURL: () => undefined })
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
 
     fireEvent.click(await screen.findByText('ייצוא גיבוי'))
 

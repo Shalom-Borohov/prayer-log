@@ -8,22 +8,22 @@
 
 /* === SEMANTIC === */
 :root {
-  --color-primary: #92400E;
+  --color-primary: #0369A1;
   --color-on-primary: #FFFFFF;
-  --color-secondary: #A16207;
-  --color-on-secondary: #FFFFFF;
-  --color-accent: #6366F1;
+  --color-secondary: #38BDF8;
+  --color-on-secondary: #0F172A;
+  --color-accent: #16A34A;
   --color-on-accent: #000000;
-  --color-background: #FFFBEB;
+  --color-background: #F0F9FF;
   --color-foreground: #0F172A;
   --color-card: #FFFFFF;
   --color-card-foreground: #0F172A;
-  --color-muted: #F8F3F0;
+  --color-muted: #E7EFF5;
   --color-muted-foreground: #475569;
-  --color-border: #F1E8E2;
+  --color-border: #E0F2FE;
   --color-destructive: #DC2626;
   --color-on-destructive: #FFFFFF;
-  --color-ring: #92400E;
+  --color-ring: #0369A1;
   --font-heading: "Noto Sans Hebrew", sans-serif;
   --font-body: "Noto Sans Hebrew", sans-serif;
 }

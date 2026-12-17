@@ -1,6 +1,4 @@
 import {
-  IonBackButton,
-  IonButtons,
   IonContent,
   IonHeader,
   IonIcon,
@@ -26,7 +24,7 @@ import type { Backup } from '../../data/backup'
 import { dateTimeLabel } from '../../domain/format'
 import { useSave } from '../../hooks/useSave'
 import { useToast } from '../../hooks/useToast'
-import { type Tab, tabPath } from '../../navigation/paths'
+import { AppearanceSettings } from './AppearanceSettings'
 import { SETTINGS_COPY } from './copy'
 import { FeedbackSettings } from './FeedbackSettings'
 import { HistorySettings } from './HistorySettings'
@@ -36,7 +34,7 @@ import { useUndoImport } from './useUndoImport'
 import { VersionSettings } from './VersionSettings'
 import './settings.css'
 
-export function SettingsPage({ tab }: { tab: Tab }) {
+export function SettingsPage() {
   const [presentAlert] = useIonAlert()
   const { toast } = useToast()
   const save = useSave()
@@ -69,10 +67,7 @@ export function SettingsPage({ tab }: { tab: Tab }) {
     <IonPage>
       <IonHeader>
         <IonToolbar>
-          <IonButtons slot="start">
-            <IonBackButton defaultHref={tabPath(tab)} text={COMMON_COPY[tab]} />
-          </IonButtons>
-          <IonTitle>{COMMON_COPY.settings}</IonTitle>
+          <IonTitle className="main-title">{COMMON_COPY.settings}</IonTitle>
         </IonToolbar>
       </IonHeader>
       <IonContent>
@@ -110,6 +105,7 @@ export function SettingsPage({ tab }: { tab: Tab }) {
         <IonNote className="list-footer">{SETTINGS_COPY.storageNote}</IonNote>
         <HistorySettings />
         <ReminderSettings />
+        <AppearanceSettings />
         <FeedbackSettings />
         <VersionSettings />
         <input {...fileInputProps} />

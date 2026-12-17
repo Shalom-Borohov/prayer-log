@@ -79,7 +79,7 @@ describe('what’s new after an update', () => {
   })
 
   it('opens every release from the version line in הגדרות', async () => {
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
 
     fireEvent.click(await screen.findByText(new RegExp(`^גרסה ${__APP_VERSION__} · עודכנה`)))
 

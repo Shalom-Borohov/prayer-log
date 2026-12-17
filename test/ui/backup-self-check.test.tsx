@@ -15,7 +15,7 @@ const otherNonsenseMark = JSON.parse('{"date":"2026-11-03","prayers":{"mincha":"
 const ONE_BAD = 'בגיבוי יש רשומה פגומה אחת, וייבוא הקובץ ייכשל'
 
 async function openExport() {
-  renderAt('/tabs/stats/settings')
+  renderAt('/tabs/settings')
 
   return screen.findByText('ייצוא גיבוי')
 }

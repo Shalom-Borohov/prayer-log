@@ -25,6 +25,8 @@ export const SETTINGS_COPY = {
   history: 'היסטוריה',
   exportHistory: 'ייצוא היסטוריה',
   historyNote: 'קובץ טקסט עם כל הימים שסומנו, לקריאה או לשמירה בפתקים. זה לא גיבוי, ואי אפשר לשחזר ממנו.',
+  appearance: 'מראה',
+  appearanceOptions: { system: 'אוטומטי', light: 'בהיר', dark: 'כהה' },
   reminder: 'תזכורת',
   eveningReminder: 'תזכורת בערב',
   reminderTime: 'שעה',

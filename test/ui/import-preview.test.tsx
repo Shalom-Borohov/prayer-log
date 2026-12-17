@@ -14,7 +14,7 @@ const exportedAt = new Date(2026, 10, 3, 21).getTime()
 const fileWith = (fileDays: unknown[]) => JSON.stringify({ version: 1, exportedAt, days: fileDays })
 
 async function chooseInSettings(fileText: string) {
-  renderAt('/tabs/stats/settings')
+  renderAt('/tabs/settings')
   await screen.findByText('ייבוא גיבוי')
 
   const shown = alertShown()

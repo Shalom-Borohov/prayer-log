@@ -51,4 +51,4 @@ Used for a few seconds at a time, usually right after a prayer, one-handed, on t
 
 ## Accessibility & Inclusion
 
-Touch targets of at least 44pt for one-handed use; follows the system light/dark setting and text size where Ionic allows.
+Touch targets of at least 44pt for one-handed use; follows the system light/dark setting by default (with a choice in הגדרות) and text size where Ionic allows.

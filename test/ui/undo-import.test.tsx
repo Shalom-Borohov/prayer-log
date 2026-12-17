@@ -32,7 +32,7 @@ const fileDays = days('2026-10-20', '2026-10-30', { torah: true })
 const olderFile = JSON.stringify({ version: 1, exportedAt: new Date(2026, 9, 30, 21).getTime(), days: fileDays })
 
 async function importOlderFile() {
-  renderAt('/tabs/stats/settings')
+  renderAt('/tabs/settings')
   await screen.findByText('ייבוא גיבוי')
 
   const shown = alertShown()
@@ -83,7 +83,7 @@ describe('undoing an import in הגדרות', () => {
 
   it('shows the undo row and its footnote in place, with no motion, when הגדרות opens later', async () => {
     await restoreFromBackup(parseBackup(olderFile))
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
 
     expect(animatedIn(await screen.findByText(UNDO))).toBe(false)
     expect(animatedIn(screen.getByText('אפשר לבטל עד 15.11.2026 10:00'))).toBe(false)
@@ -156,7 +156,7 @@ describe('undoing an import in הגדרות', () => {
   ])('%s 7 days have passed', async (_, openedAt, rows) => {
     await restoreFromBackup(parseBackup(olderFile))
     vi.setSystemTime(openedAt)
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
     await screen.findByText('ייבוא גיבוי')
     await liveQueriesSettled()
 
@@ -176,7 +176,7 @@ describe('undoing an import in הגדרות', () => {
   it('stops offering it at the end of the 7 days while הגדרות stays in front', async () => {
     await restoreFromBackup(parseBackup(olderFile))
     vi.setSystemTime(NOW + SEVEN_DAYS_MS - EXPIRY_SOON_MS)
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
 
     expect(await screen.findByText(UNDO)).toBeVisible()
     await waitFor(() => expect(screen.queryByText(UNDO)).not.toBeInTheDocument())

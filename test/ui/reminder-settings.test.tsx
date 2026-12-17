@@ -17,7 +17,7 @@ vi.mock('virtual:pwa-register/react', () => ({
   useRegisterSW: () => ({ needRefresh: [false, vi.fn()], updateServiceWorker: vi.fn() }),
 }))
 
-const SETTINGS = '/tabs/today/settings'
+const SETTINGS = '/tabs/settings'
 
 const SLOW_FAILURE_MS = 100
 

@@ -34,7 +34,7 @@ describe('settings', () => {
     const share = vi.fn<(data: ShareData) => Promise<void>>().mockResolvedValue()
 
     Object.assign(navigator, { share, canShare: () => true })
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
 
     fireEvent.click(await screen.findByText('ייצוא גיבוי'))
 
@@ -51,7 +51,7 @@ describe('settings', () => {
   })
 
   it('shows the running version and when it was last updated', async () => {
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
 
     expect(await screen.findByText(/^גרסה \d+\.\d+\.\d+ · עודכנה \d{1,2}\.\d{1,2}\.\d{4} \d{2}:\d{2}$/)).toBeVisible()
   })
@@ -62,7 +62,7 @@ describe('settings', () => {
 
     stubInstalledApp()
     stubStorage({ persisted: async () => true, estimate })
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
     fireEvent.click(await screen.findByText('דיווח על באג / הצעה'))
     await waitFor(() => expect(estimate).toHaveBeenCalledOnce())
     ionInput(await ionField('תיאור'), 'הרצף לא התעדכן\nסימנתי מנחה במניין')
@@ -88,7 +88,7 @@ describe('settings', () => {
     const openWindow = vi.spyOn(window, 'open').mockReturnValue(null)
     const idea = 'כדאי להוסיף תזכורת לפני השקיעה כשמנחה עוד לא סומנה, עם אפשרות לבחור כמה דקות לפני ובאילו ימים'
 
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
     fireEvent.click(await screen.findByText('דיווח על באג / הצעה'))
     ionChange(await screen.findByText('הצעה', { selector: 'ion-segment-button ion-label' }), 'idea')
 
@@ -105,7 +105,7 @@ describe('settings', () => {
 
   it('rejects an invalid backup file and keeps the data', async () => {
     await db.days.put(shabbat)
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
     await screen.findByText('ייבוא גיבוי')
 
     chooseBackupFile('{"version":1}')
@@ -116,7 +116,7 @@ describe('settings', () => {
 
   it('never shows the browser message when a backup file cannot be read', async () => {
     await db.days.put(shabbat)
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
     await screen.findByText('ייבוא גיבוי')
 
     chooseUnreadableBackupFile('The requested file could not be read')

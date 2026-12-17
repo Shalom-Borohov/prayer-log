@@ -21,24 +21,24 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 
 | Role | Hex | CSS Variable |
 |------|-----|--------------|
-| Primary | `#92400E` | `--color-primary` |
+| Primary | `#0369A1` | `--color-primary` |
 | On Primary | `#FFFFFF` | `--color-on-primary` |
-| Secondary | `#A16207` | `--color-secondary` |
-| On Secondary | `#FFFFFF` | `--color-on-secondary` |
-| Accent/CTA | `#6366F1` | `--color-accent` |
+| Secondary | `#38BDF8` | `--color-secondary` |
+| On Secondary | `#0F172A` | `--color-on-secondary` |
+| Accent/CTA | `#16A34A` | `--color-accent` |
 | On Accent/CTA | `#000000` | `--color-on-accent` |
-| Background | `#FFFBEB` | `--color-background` |
+| Background | `#F0F9FF` | `--color-background` |
 | Foreground | `#0F172A` | `--color-foreground` |
 | Card | `#FFFFFF` | `--color-card` |
 | Card Foreground | `#0F172A` | `--color-card-foreground` |
-| Muted | `#F8F3F0` | `--color-muted` |
+| Muted | `#E7EFF5` | `--color-muted` |
 | Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#F1E8E2` | `--color-border` |
+| Border | `#E0F2FE` | `--color-border` |
 | Destructive | `#DC2626` | `--color-destructive` |
 | On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#92400E` | `--color-ring` |
+| Ring | `#0369A1` | `--color-ring` |
 
-**Color Notes:** Warm journal brown + ink violet
+**Color Notes:** Calm sky blue + done green
 
 ### Typography
 
@@ -72,96 +72,6 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 | `--shadow-md` | `0 4px 6px rgba(0,0,0,0.1)` | Cards, buttons |
 | `--shadow-lg` | `0 10px 15px rgba(0,0,0,0.1)` | Modals, dropdowns |
 | `--shadow-xl` | `0 20px 25px rgba(0,0,0,0.15)` | Hero images, featured cards |
-
----
-
-## Component Specs
-
-### Buttons
-
-```css
-/* Primary Button */
-.btn-primary {
-  background: #6366F1;
-  color: #000000;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-/* Secondary Button */
-.btn-secondary {
-  background: transparent;
-  color: #92400E;
-  border: 2px solid #92400E;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-```
-
-### Cards
-
-```css
-.card {
-  background: #FFFBEB;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-}
-```
-
-### Inputs
-
-```css
-.input {
-  padding: 12px 16px;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: border-color 200ms ease;
-}
-
-.input:focus {
-  border-color: #92400E;
-  outline: none;
-  box-shadow: 0 0 0 3px #92400E20;
-}
-```
-
-### Modals
-
-```css
-.modal-overlay {
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-}
-
-.modal {
-  background: white;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: var(--shadow-xl);
-  max-width: 500px;
-  width: 90%;
-}
-```
 
 ---
 
@@ -219,33 +129,33 @@ Before delivering any UI code, verify:
 
 # App section: תפילות
 
-Written by hand on 2026-12-16, in the design round that accepted this system. Everything above is the tool's own output, unedited. Where the two differ, this section wins.
+Written by hand on 2026-12-16, in the design round that accepted this system. Everything above is the tool's own output, except the palette table and its colour note, replaced on 2026-12-17 with the blue and green palette the owner picked (#130, spec decision 122), and the tool's component CSS samples, which never applied and were removed then. Where the two differ, this section wins.
 
 ## What above doesn't apply
 
 - **The font import.** The app works offline, so it bundles Noto Sans Hebrew instead of loading it from Google.
 - **Hover states and `cursor: pointer` styling.** It's a phone app. Press feedback takes their place (below).
 - **The page pattern** (storytelling, calls to action) and the 768px and wider breakpoints. They are for websites.
-- **The component CSS samples** (24px and 32px padding, `.btn-primary`, centred modals). Ionic's controls and half sheets stay. Sizes are below.
+- **Component samples.** Ionic's controls and half sheets stay. Sizes are below.
 - **Heroicons or Lucide.** The app's one icon set is Ionicons.
 
 ## Colour
 
-Light colours are in `tokens.css`. Dark colours are in `tokens-dark.css`: the tool makes one palette, so the dark one was derived from it by hand and accepted by the owner on the phone. Light or dark follows the phone.
+Light colours are in `tokens.css`. Dark colours are in `tokens-dark.css`, under the `.ion-palette-dark` class: the tool makes one palette, so the dark one was derived from it by hand and accepted by the owner on the phone. Light or dark follows the phone unless הגדרות › מראה says otherwise (spec decision 123).
 
 | Mark | Colour | Cell icon | Mark in the 7-day table on היום | Bar in לוח and סטטיסטיקה |
 |---|---|---|---|---|
-| במניין | `primary` / `on-primary` | people | filled circle | filled, full height |
-| ביחידות | `accent` / `on-accent` | person | ring | outlined, full height |
+| במניין | `accent` / `on-accent` (green) | people | filled circle | filled, full height |
+| ביחידות | `primary` / `on-primary` (blue) | person | ring | outlined, full height |
 | ק״ש בלבד | `muted-foreground` / `card` | book | half-filled circle | filled, half height |
 | Not marked | `muted-foreground` | none | short dash | short dash |
 | Today, not marked yet | `muted-foreground` | none | small dot, 4px | blank |
 | Doesn't apply that day, or before tracking | none | none | blank | blank |
 
-- A mark is never told by colour alone: brown and violet have nearly the same brightness (1.36:1 in dark), so the icon or the shape always differs too.
-- A done check (למדתי תורה, תפילין, טלית) is `primary`. Links, the gear and the selected tab are `primary`. A learning bar is `foreground`.
+- A mark is never told by colour alone: green and blue have nearly the same brightness (1.02:1 in dark, 1.8:1 in light), so the icon or the shape always differs too.
+- A done check (למדתי תורה, תפילין, טלית) and the streak flame are `accent`. Links, the selected tab, picked switch buttons and today's circle in לוח are `primary`. A learning bar is `foreground`.
 - In dark mode, unpicked cells, the + and unpicked switch buttons sit on `muted`, so they lift off the card.
-- Contrast was checked on both palettes: every text pair is at least 4.5:1.
+- Contrast was checked on both palettes: every text pair is at least 4.5:1, and the במניין and ביחידות marks are at least 3:1 on the card and the page. Red text sits on `card`, not `muted`, where it would be 4.15:1.
 
 ## Shape and size
 
@@ -253,16 +163,16 @@ Light colours are in `tokens.css`. Dark colours are in `tokens-dark.css`: the to
 |---|---|
 | Side margin, gap between cards | 16px, 12px |
 | Card | radius 12px, 1px `border`, padding 10px 12px |
-| Cell, switch button, + | radius 10px, 1px `border`, 44px tall; cell and + are 62px wide, 8px apart |
+| Cell, switch button, + | radius 10px, 1px `border`, 44px tall, 8px apart; the three cells share the row's width in equal columns, and the + is 62px wide |
 | Inside a cell | 18px icon, the state's word under it at 11px, both in the cell's one text colour |
-| Prayer row | at least 58px tall; on large text the three cells wrap under the name and share the card's width |
+| Prayer row | a 32px name line (name and streak at the start, place at the end), then the three cells on their own line |
 | 7-day table | seven columns up to 26px, marks 18px (14px in the legend and over the count), count column 44px; the legend has four items: the three marks and the dash |
 | Bars in לוח | five fixed places (שחרית, מוסף, מנחה, ערבית, learning), 5px wide, 14px tall, 2px apart |
 | Bars in סטטיסטיקה | 6px wide, 14px tall, 2px apart, so 31 days fit beside the name at 375px; on large text they wrap |
 | Round check | 24px, inside a 44px target |
-| Shadow, card | `0 1px 2px rgb(146 64 14 / .08), 0 4px 14px rgb(146 64 14 / .09)`; dark `0 1px 2px rgb(0 0 0 / .4)` |
-| Shadow, cell | `0 1px 2px rgb(146 64 14 / .12), 0 2px 5px rgb(146 64 14 / .07)`; dark `0 1px 2px rgb(0 0 0 / .35)` |
-| Shadow, picked cell | `0 1px 2px rgb(15 23 42 / .2), 0 3px 8px rgb(15 23 42 / .16)`; dark `0 1px 3px rgb(0 0 0 / .5)` |
+| Shadow, card | `0 1px 2px` `primary` at 8%, `0 4px 14px` `primary` at 9%; dark `0 1px 2px rgb(0 0 0 / .4)` |
+| Shadow, cell | `0 1px 2px` `primary` at 12%, `0 2px 5px` `primary` at 7%; dark `0 1px 2px rgb(0 0 0 / .35)` |
+| Shadow, picked cell | `0 1px 2px` `foreground` at 20%, `0 3px 8px` `foreground` at 16%; dark `0 1px 3px rgb(0 0 0 / .5)` |
 
 ## Type
 
@@ -279,17 +189,4 @@ Noto Sans Hebrew everywhere except the recovery screen, which keeps the phone's 
 
 ## Ionic values
 
-Computed from the tokens: shade is 12% black, tint is 10% white, and the steps mix background and text in 5% steps.
-
-| | Light | Dark |
-|---|---|---|
-| primary rgb / contrast rgb | 146,64,14 / 255,255,255 | 227,166,120 / 43,20,5 |
-| primary shade / tint | #80380c / #9d5326 | #c8926a / #e6af86 |
-| danger rgb / contrast rgb | 220,38,38 / 255,255,255 | 245,138,130 / 44,7,5 |
-| danger shade / tint | #c22121 / #e03c3c | #d87972 / #f6968e |
-| background rgb / text rgb | 255,251,235 / 15,23,42 | 20,16,13 / 244,238,232 |
-
-`--ion-background-color-step-50` to `-950`, in order. `--ion-text-color-step-50` to `-950` are the same list reversed.
-
-- **Light:** #f3f0e1 #e7e4d8 #dbd9ce #cfcdc4 #c3c2bb #b7b7b1 #ababa7 #9fa09e #939494 #87898a #7b7e81 #6f7277 #63676e #575b64 #4b505a #3f4551 #333947 #272e3d #1b2234
-- **Dark:** #1f1b18 #2a2623 #36312e #413c39 #4c4844 #57534f #625e5a #6e6965 #797470 #847f7a #8f8a85 #9a9590 #a6a09b #b1aba6 #bcb6b1 #c7c2bc #d2cdc7 #ded8d2 #e9e3dd
+`src/ionic-colors.css` mixes them from the tokens with `color-mix()`, so a new palette needs only the tokens: shade is 12% black, tint is 10% white, and the steps mix background and text in 5% steps. Only the `-rgb` triples are written by hand, once per mode, and must match the tokens.
