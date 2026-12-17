@@ -11,7 +11,6 @@ import {
 } from '@ionic/react'
 import { useEffect } from 'react'
 import { PeriodNav } from '../../components/PeriodNav'
-import { SettingsButton } from '../../components/SettingsButton'
 import { COMMON_COPY } from '../../copy/common'
 import { useAllDays } from '../../data/hooks'
 import { LIST_SEPARATOR, gregorianLabel, weekdayName } from '../../domain/format'
@@ -76,7 +75,6 @@ export function DayView({ date, today, tab }: { date: string; today: string; tab
             <IonBackButton {...(tab !== 'today' && { defaultHref: dayParentPath(tab) })} text={BACK_LABELS[tab]} />
           </IonButtons>
           <IonTitle className="main-title">{title}</IonTitle>
-          <SettingsButton tab={tab} />
         </IonToolbar>
       </IonHeader>
       <IonContent ref={areaRef} fullscreen>

@@ -39,6 +39,8 @@
   --choice-height: 44px;
   --choice-radius: 10px;
   --choice-gap: 8px;
+  --name-line-height: 32px;
+  --name-line-reach: 6px;
 
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);

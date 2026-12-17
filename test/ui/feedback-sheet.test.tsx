@@ -17,7 +17,7 @@ const sheetCloses = () => waitFor(expectSheetClosed)
 const sheetStaysOpen = () => expect(waitFor(expectSheetClosed, { timeout: 400 })).rejects.toThrow()
 
 async function typeReport(report: string) {
-  renderAt('/tabs/stats/settings')
+  renderAt('/tabs/settings')
   fireEvent.click(await screen.findByText('דיווח על באג / הצעה'))
   ionInput(await ionField('תיאור'), report)
 }

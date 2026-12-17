@@ -12,7 +12,6 @@ import {
 } from '@ionic/react'
 import { useState } from 'react'
 import { PeriodNav } from '../../components/PeriodNav'
-import { SettingsButton } from '../../components/SettingsButton'
 import { COMMON_COPY } from '../../copy/common'
 import { useAllDays } from '../../data/hooks'
 import { LIST_SEPARATOR, gregorianLabel, monthTitle } from '../../domain/format'
@@ -61,7 +60,6 @@ export function CalendarPage() {
       <IonHeader>
         <IonToolbar>
           <IonTitle className="main-title">{COMMON_COPY.calendar}</IonTitle>
-          <SettingsButton tab="calendar" />
         </IonToolbar>
       </IonHeader>
       <IonContent ref={areaRef} fullscreen>

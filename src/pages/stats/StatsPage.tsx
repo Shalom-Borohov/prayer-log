@@ -10,7 +10,6 @@ import {
   type SegmentValue,
 } from '@ionic/react'
 import { useState } from 'react'
-import { SettingsButton } from '../../components/SettingsButton'
 import { COMMON_COPY } from '../../copy/common'
 import { useAllDays } from '../../data/hooks'
 import { periodRange, type StatsPeriod } from '../../domain/totals'
@@ -34,7 +33,6 @@ export function StatsPage() {
     <IonPage>
       <IonHeader>
         <IonToolbar>
-          <SettingsButton tab="stats" />
           <IonTitle className="main-title">{COMMON_COPY.stats}</IonTitle>
         </IonToolbar>
       </IonHeader>

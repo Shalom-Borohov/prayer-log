@@ -23,7 +23,7 @@ beforeEach(async () => {
 })
 
 describe('a new version of the app', () => {
-  it.each(['/tabs/today', '/tabs/calendar', '/tabs/stats', '/tabs/stats/settings'])('is offered on %s', async (path) => {
+  it.each(['/tabs/today', '/tabs/calendar', '/tabs/stats', '/tabs/settings'])('is offered on %s', async (path) => {
     renderAt(path)
 
     expect(await screen.findByText(READY)).toBeInTheDocument()

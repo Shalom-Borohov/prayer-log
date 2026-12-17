@@ -11,7 +11,6 @@ import {
   useIonRouter,
 } from '@ionic/react'
 import { useEffect, useRef, useState } from 'react'
-import { SettingsButton } from '../../components/SettingsButton'
 import { COMMON_COPY } from '../../copy/common'
 import { useAllDays } from '../../data/hooks'
 import { learningLog, matchesQuery } from '../../domain/learningLog'
@@ -59,7 +58,6 @@ export function LearningLogPage() {
             <IonBackButton defaultHref={STATS_PATH} text={COMMON_COPY.stats} />
           </IonButtons>
           <IonTitle>{COMMON_COPY.learningLog}</IonTitle>
-          <SettingsButton tab="stats" />
         </IonToolbar>
       </IonHeader>
       <IonContent>
