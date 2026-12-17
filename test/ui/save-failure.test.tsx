@@ -91,7 +91,7 @@ describe('a save that fails', () => {
   })
 
   it('says so in Hebrew when restoring a backup fails', async () => {
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
     await screen.findByText('ייבוא גיבוי')
     const shown = alertShown()
 

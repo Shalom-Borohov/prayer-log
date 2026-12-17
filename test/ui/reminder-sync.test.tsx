@@ -113,7 +113,7 @@ describe('keeping the reminder up to date', () => {
   it('turns the reminder off when the phone no longer has its subscription', async () => {
     stubPush()
     saveReminderSettings({ enabled: true, time: '22:00' })
-    renderAt('/tabs/today/settings')
+    renderAt('/tabs/settings')
 
     await waitFor(async () =>
       expect(await screen.findByRole('switch', { name: 'תזכורת בערב' })).toHaveAttribute('aria-checked', 'false'),
@@ -125,7 +125,7 @@ describe('keeping the reminder up to date', () => {
     const push = reminderOn()
 
     push.revokePermission()
-    renderAt('/tabs/today/settings')
+    renderAt('/tabs/settings')
 
     await waitFor(async () =>
       expect(await screen.findByRole('switch', { name: 'תזכורת בערב' })).toHaveAttribute('aria-checked', 'false'),
@@ -140,7 +140,7 @@ describe('keeping the reminder up to date', () => {
 
     push.revokePermission()
     vi.mocked(push.subscription.unsubscribe).mockRejectedValueOnce(new Error('Unsubscribe failed'))
-    renderAt('/tabs/today/settings')
+    renderAt('/tabs/settings')
 
     await waitFor(() => expect(push.deletes().map(({ body }) => body)).toEqual([{ endpoint: push.endpoint }]))
   })

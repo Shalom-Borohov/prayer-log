@@ -2,6 +2,11 @@ import type { Release } from './releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.27.0',
+    features: ['כפתורי הסימון רחבים ונמצאים מתחת לשם התפילה', 'הגדרות בלשונית משלהן בתחתית המסך'],
+    fixes: [],
+  },
+  {
     version: '1.26.0',
     features: [
       'עיצוב חדש, בהיר וכהה לפי הטלפון',

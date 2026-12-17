@@ -29,7 +29,7 @@ const HISTORY_TEXT = [
 ].join('\n')
 
 async function openHistoryExport() {
-  renderAt('/tabs/stats/settings')
+  renderAt('/tabs/settings')
 
   return screen.findByText('ייצוא היסטוריה')
 }
@@ -55,7 +55,7 @@ describe('exporting the history as text', () => {
   })
 
   it('sits between the backup rows and the report row, and says it is not a backup', async () => {
-    renderAt('/tabs/stats/settings')
+    renderAt('/tabs/settings')
 
     await expectInOrder(['ייבוא גיבוי', 'היסטוריה', 'ייצוא היסטוריה', NOT_A_BACKUP, 'דיווח על באג / הצעה'])
     expect(screen.getByText(NOT_A_BACKUP)).toBeVisible()

@@ -243,7 +243,7 @@ Light colours are in `tokens.css`. Dark colours are in `tokens-dark.css`: the to
 | Doesn't apply that day, or before tracking | none | none | blank | blank |
 
 - A mark is never told by colour alone: brown and violet have nearly the same brightness (1.36:1 in dark), so the icon or the shape always differs too.
-- A done check (למדתי תורה, תפילין, טלית) is `primary`. Links, the gear and the selected tab are `primary`. A learning bar is `foreground`.
+- A done check (למדתי תורה, תפילין, טלית) is `primary`. Links and the selected tab are `primary`. A learning bar is `foreground`.
 - In dark mode, unpicked cells, the + and unpicked switch buttons sit on `muted`, so they lift off the card.
 - Contrast was checked on both palettes: every text pair is at least 4.5:1.
 
@@ -253,9 +253,9 @@ Light colours are in `tokens.css`. Dark colours are in `tokens-dark.css`: the to
 |---|---|
 | Side margin, gap between cards | 16px, 12px |
 | Card | radius 12px, 1px `border`, padding 10px 12px |
-| Cell, switch button, + | radius 10px, 1px `border`, 44px tall; cell and + are 62px wide, 8px apart |
+| Cell, switch button, + | radius 10px, 1px `border`, 44px tall, 8px apart; the three cells share the row's width in equal columns, and the + is 62px wide |
 | Inside a cell | 18px icon, the state's word under it at 11px, both in the cell's one text colour |
-| Prayer row | at least 58px tall; on large text the three cells wrap under the name and share the card's width |
+| Prayer row | a 32px name line (name and streak at the start, place at the end), then the three cells on their own line |
 | 7-day table | seven columns up to 26px, marks 18px (14px in the legend and over the count), count column 44px; the legend has four items: the three marks and the dash |
 | Bars in לוח | five fixed places (שחרית, מוסף, מנחה, ערבית, learning), 5px wide, 14px tall, 2px apart |
 | Bars in סטטיסטיקה | 6px wide, 14px tall, 2px apart, so 31 days fit beside the name at 375px; on large text they wrap |

@@ -14,8 +14,9 @@ export const LEARNING_LOG_PATH = `${STATS_PATH}/learning`
 
 export const dayParentPath = (tab: Tab) => (tab === 'stats' ? LEARNING_LOG_PATH : tabPath(tab))
 
-export const settingsPath = (tab: Tab) => `${tabPath(tab)}/settings`
+export const SETTINGS_SEGMENT = 'settings'
 
+export const SETTINGS_PATH = `${TABS_PATH}/${SETTINGS_SEGMENT}`
 export function dayPath(tab: Tab, date: string, today: string): string {
   return tab === 'today' && date === today ? TODAY_PATH : `${tabPath(tab)}/${date}`
 }
