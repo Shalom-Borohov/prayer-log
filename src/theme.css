@@ -17,6 +17,7 @@
 }
 
 :root {
+  color-scheme: light;
   --ion-font-family: var(--font-body);
   --app-focus-zoom-safe-text-size: 16px;
 
@@ -32,9 +33,15 @@
   --app-fill: var(--color-muted);
 
   --control-surface: var(--color-card);
-  --shadow-card: 0 1px 2px rgb(146 64 14 / 0.08), 0 4px 14px rgb(146 64 14 / 0.09);
-  --shadow-control: 0 1px 2px rgb(146 64 14 / 0.12), 0 2px 5px rgb(146 64 14 / 0.07);
-  --shadow-picked: 0 1px 2px rgb(15 23 42 / 0.2), 0 3px 8px rgb(15 23 42 / 0.16);
+  --shadow-card:
+    0 1px 2px color-mix(in srgb, var(--color-primary) 8%, transparent),
+    0 4px 14px color-mix(in srgb, var(--color-primary) 9%, transparent);
+  --shadow-control:
+    0 1px 2px color-mix(in srgb, var(--color-primary) 12%, transparent),
+    0 2px 5px color-mix(in srgb, var(--color-primary) 7%, transparent);
+  --shadow-picked:
+    0 1px 2px color-mix(in srgb, var(--color-foreground) 20%, transparent),
+    0 3px 8px color-mix(in srgb, var(--color-foreground) 16%, transparent);
 
   --choice-height: 44px;
   --choice-radius: 10px;
@@ -55,24 +62,21 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root,
-  :root.ios {
-    --ion-item-background: var(--color-card);
-    --control-surface: var(--color-muted);
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-control: 0 1px 2px rgb(0 0 0 / 0.35);
-    --shadow-picked: 0 1px 3px rgb(0 0 0 / 0.5);
-  }
+.ion-palette-dark,
+.ion-palette-dark.ios {
+  color-scheme: dark;
+  --ion-item-background: var(--color-card);
+  --control-surface: var(--color-muted);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-control: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-picked: 0 1px 3px rgb(0 0 0 / 0.5);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root.ios ion-modal {
-    --ion-background-color: var(--color-card);
-    --ion-background-color-rgb: 35, 28, 23;
-    --ion-item-background: var(--color-muted);
-    --ion-toolbar-background: var(--color-card);
-  }
+.ion-palette-dark.ios ion-modal {
+  --ion-background-color: var(--color-card);
+  --ion-background-color-rgb: 21, 32, 42;
+  --ion-item-background: var(--color-muted);
+  --ion-toolbar-background: var(--color-card);
 }
 
 body {

@@ -1,20 +1,18 @@
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-primary: #E3A678;
-    --color-on-primary: #2B1405;
-    --color-secondary: #D9B45B;
-    --color-on-secondary: #241A02;
-    --color-accent: #8C8FF2;
-    --color-on-accent: #0B0B26;
-    --color-background: #14100D;
-    --color-foreground: #F4EEE8;
-    --color-card: #231C17;
-    --color-card-foreground: #F4EEE8;
-    --color-muted: #2E2620;
-    --color-muted-foreground: #BFB3A8;
-    --color-border: #3D322A;
-    --color-destructive: #F58A82;
-    --color-on-destructive: #2C0705;
-    --color-ring: #E3A678;
-  }
+.ion-palette-dark {
+  --color-primary: #6CBDF0;
+  --color-on-primary: #04202F;
+  --color-secondary: #7DD3FC;
+  --color-on-secondary: #04202F;
+  --color-accent: #5CCB86;
+  --color-on-accent: #05230F;
+  --color-background: #0B1218;
+  --color-foreground: #EAF2F8;
+  --color-card: #15202A;
+  --color-card-foreground: #EAF2F8;
+  --color-muted: #1F2C38;
+  --color-muted-foreground: #A7B6C4;
+  --color-border: #2D3D4C;
+  --color-destructive: #F58A82;
+  --color-on-destructive: #2C0705;
+  --color-ring: #6CBDF0;
 }

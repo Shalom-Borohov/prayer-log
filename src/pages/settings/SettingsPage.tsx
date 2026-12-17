@@ -24,6 +24,7 @@ import type { Backup } from '../../data/backup'
 import { dateTimeLabel } from '../../domain/format'
 import { useSave } from '../../hooks/useSave'
 import { useToast } from '../../hooks/useToast'
+import { AppearanceSettings } from './AppearanceSettings'
 import { SETTINGS_COPY } from './copy'
 import { FeedbackSettings } from './FeedbackSettings'
 import { HistorySettings } from './HistorySettings'
@@ -104,6 +105,7 @@ export function SettingsPage() {
         <IonNote className="list-footer">{SETTINGS_COPY.storageNote}</IonNote>
         <HistorySettings />
         <ReminderSettings />
+        <AppearanceSettings />
         <FeedbackSettings />
         <VersionSettings />
         <input {...fileInputProps} />

@@ -17,7 +17,7 @@
 }
 
 .bar-done {
-  background: var(--color-primary);
+  background: var(--color-accent);
 }
 
 .bar-track-torah.bar-done {
@@ -25,7 +25,7 @@
 }
 
 .bar-alone {
-  border: 1.5px solid var(--color-accent);
+  border: 1.5px solid var(--color-primary);
 }
 
 .bar-shema {

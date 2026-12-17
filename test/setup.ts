@@ -4,6 +4,7 @@ import { setupIonicReact } from '@ionic/react'
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach } from 'vitest'
 import { saveSeenVersion } from '../src/appUpdate/seenVersion'
+import { DARK_PALETTE_CLASS } from './helpers/colorScheme'
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
@@ -34,6 +35,7 @@ setupIonicReact({ mode: 'ios' })
 
 beforeEach(() => {
   localStorage.clear()
+  document.documentElement.classList.remove(DARK_PALETTE_CLASS)
   saveSeenVersion(__APP_VERSION__)
 })
 

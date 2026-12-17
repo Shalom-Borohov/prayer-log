@@ -48,5 +48,7 @@
 }
 
 .recovery .recovery-destructive {
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
   color: var(--ion-color-danger);
 }
