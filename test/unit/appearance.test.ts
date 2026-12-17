@@ -116,13 +116,13 @@ describe('the stored appearance', () => {
 describe('the script that sets the appearance before the first paint', () => {
   const headScript = () => {
     const html = readFileSync(resolve(__dirname, '../../index.html'), 'utf8')
-    const inlineScript = /<script>([\s\S]*?)<\/script>/.exec(html)
+    const inlineScript = new DOMParser().parseFromString(html, 'text/html').querySelector('script:not([src])')?.textContent
 
     if (!inlineScript) {
       throw new Error('index.html has no inline script')
     }
 
-    return new Function(inlineScript[1])
+    return new Function(inlineScript)
   }
 
   const cases = [
