@@ -27,7 +27,7 @@ CI (`.github/workflows/ci.yml`) runs lint, test and build on PRs. `deploy.yml` d
 ## Sources of truth
 
 - `docs/specs/2026-10-28-prayer-log-design.md`: numbered product decisions and assumptions.
-  - New behaviour is added there as a new numbered decision: "(added YYYY-MM-DD, extends/clarifies N)".
+  - New behaviour is added there as a new numbered decision: "(added YYYY-MM-DD)". A change to an existing decision rewrites that item in place (same number, updated "why").
   - Check it before changing any status, streak, count or navigation rule.
 - `PRODUCT.md`: product principles. Logging a prayer is one tap, and the app follows native iOS conventions.
 - `design-system/prayer-log/MASTER.md`: the look (Soft UI, light and dark), with its colours and fonts in `tokens.css` and `tokens-dark.css` beside it.
