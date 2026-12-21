@@ -11,7 +11,7 @@ import { STATS_COPY } from './copy'
 const INSIGHTS_BY_PERIOD: Record<StatsPeriod, InsightKind[]> = {
   week: ['place', 'learning'],
   month: ['place', 'prayer', 'learning'],
-  all: ['place', 'prayer', 'weekday', 'learning'],
+  all: ['place', 'prayer', 'weekday', 'tractate'],
 }
 
 const MAX_NAMES_SHOWN = 2
@@ -95,6 +95,17 @@ function insightLine(kind: InsightKind, insights: PeriodInsights): InsightLine |
       const answer = joinNames(amounts)
 
       return { kind, answer, detail: shortList(tractates), spokenAnswer: answer, spokenDetail: joinNames(tractates) }
+    }
+    case 'tractate': {
+      const { tractate } = insights
+      if (!tractate) {
+        return null
+      }
+
+      const answer = TRACTATE_NAMES[tractate.tractate]
+      const detail = STATS_COPY.tractateProgress[tractate.kind](tractate.learned, tractate.total)
+
+      return { kind, answer, detail, spokenAnswer: answer, spokenDetail: detail }
     }
   }
 }
