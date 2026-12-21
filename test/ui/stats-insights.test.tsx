@@ -57,9 +57,32 @@ describe('stats insights', () => {
     ionChange(await ionElement('ion-segment'), 'all')
 
     await waitFor(async () =>
-      expect((await insightLines()).map(([label]) => label)).toEqual(['מקום', 'תפילה', 'יום', 'לימוד']),
+      expect((await insightLines()).map(([label]) => label)).toEqual(['מקום', 'תפילה', 'יום', 'מסכת']),
     )
     expect((await insightLines())[2]).toEqual(['יום', 'כל הימים', expect.stringMatching(/^\d+ מתוך \d+$/)])
+    expect((await insightLines())[3]).toEqual(['מסכת', 'שבת', '1 מתוך 156 דפים'])
+  })
+
+  it('shows how much of the current משנה is learned, in כל הזמנים', async () => {
+    await db.days.bulkPut([
+      day('2026-10-26', { learning: [mishna('peah', 1), mishna('peah', 2)] }),
+      day('2026-10-27', { learning: [mishna('peah', 3)] }),
+    ])
+    renderAt('/tabs/stats')
+    ionChange(await ionElement('ion-segment'), 'all')
+
+    await waitFor(async () => expect(await insightLines()).toEqual([['מסכת', 'פאה', '3 מתוך 8 פרקים']]))
+    expect(screen.getByRole('img', { name: 'מסכת: פאה, 3 מתוך 8 פרקים' })).toBeInTheDocument()
+  })
+
+  it('has no panel in כל הזמנים when the only דף is outside its מסכת', async () => {
+    await db.days.bulkPut([day('2026-10-26', { learning: [gemara('shabbat', 158)] })])
+    renderAt('/tabs/stats')
+
+    await screen.findByRole('heading', { name: 'בקצרה' })
+    ionChange(await ionElement('ion-segment'), 'all')
+
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'בקצרה' })).not.toBeInTheDocument())
   })
 
   it('shows two tied places and two tractates, then ועוד, and speaks each line in full', async () => {

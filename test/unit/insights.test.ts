@@ -8,7 +8,13 @@ const TODAY = '2026-10-28'
 
 describe('periodInsights', () => {
   it('has no lines with no records', () => {
-    expect(periodInsights([], WEEK, TODAY)).toEqual({ place: null, prayer: null, weekday: null, learning: null })
+    expect(periodInsights([], WEEK, TODAY)).toEqual({
+      place: null,
+      prayer: null,
+      weekday: null,
+      learning: null,
+      tractate: null,
+    })
   })
 
   describe('place', () => {
@@ -236,6 +242,91 @@ describe('periodInsights', () => {
       ]
 
       expect(periodInsights(records, WEEK, TODAY).learning).toBeNull()
+    })
+  })
+
+  describe('tractate', () => {
+    it('counts a repeated דף once, out of the whole מסכת', () => {
+      const records = [
+        day('2026-10-25', { learning: [gemara('shabbat', 2), gemara('shabbat', 3)] }),
+        day('2026-10-26', { learning: [gemara('shabbat', 3)] }),
+      ]
+
+      expect(periodInsights(records, WEEK, TODAY).tractate).toEqual({
+        kind: 'gemara',
+        tractate: 'shabbat',
+        learned: 2,
+        total: 156,
+      })
+    })
+
+    it('is the מסכת of the latest day, ahead of a more learned one, whatever order the days come in', () => {
+      const records = [
+        day('2026-10-27', { learning: [gemara('eruvin', 2)] }),
+        day('2026-10-25', { learning: [gemara('shabbat', 2), gemara('shabbat', 3)] }),
+      ]
+
+      expect(periodInsights(records, WEEK, TODAY).tractate).toEqual({
+        kind: 'gemara',
+        tractate: 'eruvin',
+        learned: 1,
+        total: 104,
+      })
+    })
+
+    it('is the more learned one when the latest day has two, in either order', () => {
+      const earlier = day('2026-10-25', { learning: [gemara('shabbat', 2)] })
+      const shabbatFirst = day('2026-10-26', { learning: [gemara('shabbat', 3), mishna('peah', 1)] })
+      const shabbatLast = day('2026-10-26', { learning: [mishna('peah', 1), gemara('shabbat', 3)] })
+
+      expect(periodInsights([earlier, shabbatFirst], WEEK, TODAY).tractate?.tractate).toBe('shabbat')
+      expect(periodInsights([earlier, shabbatLast], WEEK, TODAY).tractate?.tractate).toBe('shabbat')
+    })
+
+    it('is the last one added when the latest day has two learned equally', () => {
+      const records = [day('2026-10-26', { learning: [gemara('shabbat', 2), mishna('peah', 1)] })]
+
+      expect(periodInsights(records, WEEK, TODAY).tractate?.tractate).toBe('peah')
+    })
+
+    it('counts פרקים of משנה apart from דפים of the same מסכת', () => {
+      const records = [
+        day('2026-10-25', { learning: [gemara('shabbat', 2), gemara('shabbat', 3)] }),
+        day('2026-10-26', { learning: [mishna('shabbat', 1)] }),
+      ]
+
+      expect(periodInsights(records, WEEK, TODAY).tractate).toEqual({
+        kind: 'mishna',
+        tractate: 'shabbat',
+        learned: 1,
+        total: 24,
+      })
+    })
+
+    it('completes a מסכת that starts in the middle of its volume', () => {
+      const dapim = [26, 27, 28, 29, 30, 31, 32, 33]
+      const records = [day('2026-10-26', { learning: dapim.map((daf) => gemara('tamid', daf)) })]
+
+      expect(periodInsights(records, WEEK, TODAY).tractate).toMatchObject({ learned: 8, total: 8 })
+    })
+
+    it('ignores an entry outside its מסכת, for choosing and for counting', () => {
+      const records = [
+        day('2026-10-25', { learning: [gemara('shabbat', 1), gemara('shabbat', 157), gemara('shabbat', 158)] }),
+        day('2026-10-26', { learning: [mishna('peah', 9)] }),
+      ]
+
+      expect(periodInsights(records, WEEK, TODAY).tractate).toMatchObject({ tractate: 'shabbat', learned: 1 })
+      expect(periodInsights(records.slice(1), WEEK, TODAY).tractate).toBeNull()
+    })
+
+    it('ignores learning after today', () => {
+      const records = [
+        day('2026-10-26', { learning: [gemara('shabbat', 2)] }),
+        day('2026-10-29', { learning: [gemara('eruvin', 2)] }),
+      ]
+
+      expect(periodInsights(records, WEEK, TODAY).tractate?.tractate).toBe('shabbat')
     })
   })
 })

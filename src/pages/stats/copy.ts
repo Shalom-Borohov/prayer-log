@@ -1,6 +1,8 @@
 import { COMMON_COPY } from '../../copy/common'
+import { LEARNING_COPY } from '../../copy/learning'
 import type { InsightKind } from '../../domain/insights'
 import type { TrendUnit } from '../../domain/trend'
+import type { LearningKind } from '../../domain/types'
 
 const ALONE_OR_SHEMA = 'ביחידות או ק״ש'
 
@@ -34,12 +36,17 @@ export const STATS_COPY = {
     prayer: 'תפילה',
     weekday: 'יום',
     learning: 'לימוד',
+    tractate: LEARNING_COPY.tractate,
   } satisfies Record<InsightKind, string>,
   insightWeekdays: ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'],
   everyWeekday: 'כל הימים',
   andMore: (shown: string) => `${shown} ועוד`,
   pages: (count: number) => (count === 1 ? 'דף אחד' : `${count} דפים`),
   chapters: (count: number) => (count === 1 ? 'פרק אחד' : `${count} פרקים`),
+  tractateProgress: {
+    gemara: (learned: number, total: number) => `${COMMON_COPY.outOf(learned, total)} דפים`,
+    mishna: (learned: number, total: number) => `${COMMON_COPY.outOf(learned, total)} פרקים`,
+  } satisfies Record<LearningKind, (learned: number, total: number) => string>,
   minyanOutOf: (minyan: number, total: number) => `${COMMON_COPY.outOf(minyan, total)} ${COMMON_COPY.attendance.minyan}`,
   spokenPlaceDetail: (minyan: number, total: number) =>
     `${COMMON_COPY.outOf(minyan, total)} תפילות ${COMMON_COPY.attendance.minyan}`,

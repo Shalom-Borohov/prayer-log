@@ -2,6 +2,11 @@ import type { Release } from './releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.29.0',
+    features: ['בסטטיסטיקה, ב״כל הזמנים״: כמה דפים או פרקים כבר נרשמו מתוך המסכת הנוכחית, במקום הסך הכול'],
+    fixes: [],
+  },
+  {
     version: '1.28.0',
     features: [
       'צבעים חדשים: כחול וירוק במקום הצהוב והחום. במניין בירוק, ביחידות בכחול',

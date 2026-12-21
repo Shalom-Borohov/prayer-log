@@ -1,8 +1,9 @@
+import { learningPlace } from './learning'
 import { latestFirst } from './places'
 import { GEMARA_TRACTATES, MISHNA_TRACTATES, placeRange } from './tractates'
 import type { DayRecord, LearningEntry, LearningKind } from './types'
 
-const sameTractate = (a: LearningEntry, b: LearningEntry) => a.kind === b.kind && a.tractate === b.tractate
+export const sameTractate = (a: LearningEntry, b: LearningEntry) => a.kind === b.kind && a.tractate === b.tractate
 
 const entriesUpTo = (records: DayRecord[], date: string) =>
   latestFirst(records)
@@ -14,6 +15,13 @@ export function learningHints(records: DayRecord[], date: string): LearningEntry
   const previous = latestFirst(records).find((record) => record.date < date && record.learning?.length)?.learning ?? []
 
   return previous.filter((hint) => !logged.some((entry) => sameTractate(entry, hint)))
+}
+
+export function isPlaceInRange(entry: LearningEntry): boolean {
+  const { first, last } = placeRange(entry)
+  const place = learningPlace(entry)
+
+  return place >= first && place <= last
 }
 
 export function withPlaceInRange(entry: LearningEntry): LearningEntry {
