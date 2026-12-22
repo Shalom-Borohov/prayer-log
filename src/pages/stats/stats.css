@@ -189,13 +189,18 @@
   display: flex;
   align-items: baseline;
   column-gap: 10px;
-  line-height: 22px;
+  line-height: 1.294rem;
 }
 
 .fact-label,
-.fact-detail {
+.fact-detail,
+.fact-estimate {
   font-size: 0.8125rem;
   color: var(--app-label-secondary);
+}
+
+.fact-estimate {
+  flex-basis: 100%;
 }
 
 .fact-label {

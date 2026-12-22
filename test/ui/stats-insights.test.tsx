@@ -14,7 +14,10 @@ async function insightLines() {
   return within(list)
     .getAllByRole('listitem')
     .map((line) =>
-      Array.from(line.querySelectorAll('.fact-label, .fact-answer, .fact-detail'), (part) => part.textContent),
+      Array.from(
+        line.querySelectorAll('.fact-label, .fact-answer, .fact-detail, .fact-estimate'),
+        (part) => part.textContent,
+      ),
     )
 }
 
@@ -73,6 +76,27 @@ describe('stats insights', () => {
 
     await waitFor(async () => expect(await insightLines()).toEqual([['מסכת', 'פאה', '3 מתוך 8 פרקים']]))
     expect(screen.getByRole('img', { name: 'מסכת: פאה, 3 מתוך 8 פרקים' })).toBeInTheDocument()
+  })
+
+  it('says when the current מסכת should end, in the same spoken sentence', async () => {
+    await db.days.bulkPut([
+      day('2026-10-14', { learning: [gemara('shabbat', 2)] }),
+      day('2026-10-15', { learning: [gemara('shabbat', 3)] }),
+      day('2026-10-16', { learning: [gemara('shabbat', 4)] }),
+      day('2026-10-17', { learning: [gemara('shabbat', 5)] }),
+      day('2026-10-18', { learning: [gemara('shabbat', 6)] }),
+    ])
+    renderAt('/tabs/stats')
+    ionChange(await ionElement('ion-segment'), 'all')
+
+    await waitFor(async () =>
+      expect(await insightLines()).toEqual([
+        ['מסכת', 'שבת', '5 מתוך 156 דפים', 'בקצב הנוכחי, סיום בערך בדצמבר 2027'],
+      ]),
+    )
+    expect(
+      screen.getByRole('img', { name: 'מסכת: שבת, 5 מתוך 156 דפים, בקצב הנוכחי, סיום בערך בדצמבר 2027' }),
+    ).toBeInTheDocument()
   })
 
   it('has no panel in כל הזמנים when the only דף is outside its מסכת', async () => {

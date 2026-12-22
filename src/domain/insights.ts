@@ -1,3 +1,4 @@
+import { estimatedFinish } from './estimatedFinish'
 import { learningPlace } from './learning'
 import { isPlaceInRange, sameTractate } from './learningPlaces'
 import { DAYS_PER_WEEK, parseIsoDate } from './logicalDay'
@@ -46,6 +47,7 @@ export interface TractateInsight {
   tractate: TractateId
   learned: number
   total: number
+  estimatedFinish: string | null
 }
 
 export interface PeriodInsights {
@@ -166,19 +168,32 @@ function learningInsight(latestFirst: DayRecord[]): LearningInsight | null {
   }
 }
 
-function tractateInsight(latestFirst: DayRecord[]): TractateInsight | null {
-  const entriesByDay = latestFirst
-    .map((record) => (record.learning ?? []).filter(isPlaceInRange).toReversed())
-    .filter((entries) => entries.length > 0)
+function tractateInsight(latestFirst: DayRecord[], today: string): TractateInsight | null {
+  const learningDays = latestFirst
+    .map(({ date, learning }) => ({ date, entries: (learning ?? []).filter(isPlaceInRange).toReversed() }))
+    .filter(({ entries }) => entries.length > 0)
 
-  const allEntries = entriesByDay.flat()
-  const latestEntries = entriesByDay.at(0) ?? []
+  const latestEntries = learningDays.at(0)?.entries ?? []
 
   const candidates = latestEntries.map((latest): TractateInsight => {
     const { first, last } = placeRange(latest)
-    const places = allEntries.filter((entry) => sameTractate(entry, latest)).map(learningPlace)
+    const total = last - first + 1
 
-    return { kind: latest.kind, tractate: latest.tractate, learned: new Set(places).size, total: last - first + 1 }
+    const firstLoggedByPlace = new Map(
+      learningDays.flatMap(({ date, entries }) =>
+        entries
+          .filter((entry) => sameTractate(entry, latest))
+          .map((entry): [number, string] => [learningPlace(entry), date]),
+      ),
+    )
+
+    return {
+      kind: latest.kind,
+      tractate: latest.tractate,
+      learned: firstLoggedByPlace.size,
+      total,
+      estimatedFinish: estimatedFinish([...firstLoggedByPlace.values()], total, today),
+    }
   })
 
   return candidates.toSorted((left, right) => right.learned - left.learned).at(0) ?? null
@@ -195,6 +210,6 @@ export function periodInsights(records: DayRecord[], range: DateRange, today: st
     prayer: prayerInsight(totals),
     weekday: weekdayInsight(dates, byDate, today),
     learning: learningInsight(latestFirst),
-    tractate: tractateInsight(latestFirst),
+    tractate: tractateInsight(latestFirst, today),
   }
 }

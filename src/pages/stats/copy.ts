@@ -47,6 +47,7 @@ export const STATS_COPY = {
     gemara: (learned: number, total: number) => `${COMMON_COPY.outOf(learned, total)} דפים`,
     mishna: (learned: number, total: number) => `${COMMON_COPY.outOf(learned, total)} פרקים`,
   } satisfies Record<LearningKind, (learned: number, total: number) => string>,
+  estimatedFinish: (month: string) => `בקצב הנוכחי, סיום בערך ב${month}`,
   minyanOutOf: (minyan: number, total: number) => `${COMMON_COPY.outOf(minyan, total)} ${COMMON_COPY.attendance.minyan}`,
   spokenPlaceDetail: (minyan: number, total: number) =>
     `${COMMON_COPY.outOf(minyan, total)} תפילות ${COMMON_COPY.attendance.minyan}`,
