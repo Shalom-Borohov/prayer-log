@@ -5,6 +5,7 @@ import { gemara, mishna } from '../helpers/learning'
 
 const WEEK = { from: '2026-10-25', to: '2026-10-31' }
 const TODAY = '2026-10-28'
+const SINCE_JANUARY = { from: '2026-01-01', to: TODAY }
 
 describe('periodInsights', () => {
   it('has no lines with no records', () => {
@@ -257,6 +258,7 @@ describe('periodInsights', () => {
         tractate: 'shabbat',
         learned: 2,
         total: 156,
+        estimatedFinish: null,
       })
     })
 
@@ -271,6 +273,7 @@ describe('periodInsights', () => {
         tractate: 'eruvin',
         learned: 1,
         total: 104,
+        estimatedFinish: null,
       })
     })
 
@@ -300,7 +303,37 @@ describe('periodInsights', () => {
         tractate: 'shabbat',
         learned: 1,
         total: 24,
+        estimatedFinish: null,
       })
+    })
+
+    it('estimates when a משנה will be finished, from its own פרקים', () => {
+      const records = [
+        day('2026-10-14', { learning: [mishna('shabbat', 1), gemara('shabbat', 2)] }),
+        day('2026-10-20', { learning: [mishna('shabbat', 2), mishna('shabbat', 3)] }),
+        day('2026-10-27', { learning: [mishna('shabbat', 4)] }),
+      ]
+
+      expect(periodInsights(records, SINCE_JANUARY, TODAY).tractate).toEqual({
+        kind: 'mishna',
+        tractate: 'shabbat',
+        learned: 4,
+        total: 24,
+        estimatedFinish: '2027-01-05',
+      })
+    })
+
+    it('leaves a דף learned again out of the pace', () => {
+      const records = [
+        day('2026-08-01', { learning: [gemara('shabbat', 2)] }),
+        day('2026-10-20', { learning: [gemara('shabbat', 2), gemara('shabbat', 3)] }),
+        day('2026-10-21', { learning: [gemara('shabbat', 4), gemara('shabbat', 5)] }),
+      ]
+
+      const withNewDaf = [...records, day('2026-10-22', { learning: [gemara('shabbat', 6)] })]
+
+      expect(periodInsights(records, SINCE_JANUARY, TODAY).tractate?.estimatedFinish).toBeNull()
+      expect(periodInsights(withNewDaf, SINCE_JANUARY, TODAY).tractate?.estimatedFinish).not.toBeNull()
     })
 
     it('completes a מסכת that starts in the middle of its volume', () => {

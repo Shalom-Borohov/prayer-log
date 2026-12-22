@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { COMMON_COPY } from '../../copy/common'
 import { TRACTATE_NAMES } from '../../copy/learning'
+import { monthTitle } from '../../domain/format'
 import { type InsightKind, type PeriodInsights, periodInsights } from '../../domain/insights'
 import { DAYS_PER_WEEK } from '../../domain/logicalDay'
 import type { DateRange, StatsPeriod } from '../../domain/totals'
@@ -27,6 +28,7 @@ interface InsightLine {
   kind: InsightKind
   answer: string
   detail: string
+  estimate?: string
   spokenAnswer: string
   spokenDetail: string
 }
@@ -104,8 +106,13 @@ function insightLine(kind: InsightKind, insights: PeriodInsights): InsightLine |
 
       const answer = TRACTATE_NAMES[tractate.tractate]
       const detail = STATS_COPY.tractateProgress[tractate.kind](tractate.learned, tractate.total)
+      if (tractate.estimatedFinish === null) {
+        return { kind, answer, detail, spokenAnswer: answer, spokenDetail: detail }
+      }
 
-      return { kind, answer, detail, spokenAnswer: answer, spokenDetail: detail }
+      const estimate = STATS_COPY.estimatedFinish(monthTitle(tractate.estimatedFinish))
+
+      return { kind, answer, detail, estimate, spokenAnswer: answer, spokenDetail: joinNames([detail, estimate]) }
     }
   }
 }
@@ -135,7 +142,7 @@ export function StatsInsights({ records, range, period, today }: StatsInsightsPr
         {STATS_COPY.insights}
       </h3>
       <ul className={`inset-group facts ${NO_CAPTURE_CLASS}`} aria-labelledby={headingId}>
-        {lines.map(({ kind, answer, detail, spokenAnswer, spokenDetail }) => (
+        {lines.map(({ kind, answer, detail, estimate, spokenAnswer, spokenDetail }) => (
           <li key={kind}>
             <div
               className="fact"
@@ -146,6 +153,7 @@ export function StatsInsights({ records, range, period, today }: StatsInsightsPr
               <span className="fact-body">
                 <b className="fact-answer">{answer}</b>
                 <span className="fact-detail">{detail}</span>
+                {estimate && <span className="fact-estimate">{estimate}</span>}
               </span>
             </div>
           </li>
