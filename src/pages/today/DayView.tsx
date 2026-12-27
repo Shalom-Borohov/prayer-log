@@ -32,6 +32,7 @@ import { useMarkMotion } from './useMarkMotion'
 import { WeekSummary } from './WeekSummary'
 import { WornChecks } from './WornChecks'
 import './day.css'
+import './large-text.css'
 import './mark-motion.css'
 
 const BACK_LABELS: Record<Tab, string> = {
