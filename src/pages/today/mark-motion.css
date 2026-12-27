@@ -1,0 +1,81 @@
+:root {
+  --pop-duration: 360ms;
+  --cell-pop: 1.06;
+  --icon-pop: 1.25;
+  --check-pop: 1.2;
+  --streak-pop: 1.25;
+  --streak-pop-delay: 120ms;
+  --wave-delay: 480ms;
+  --wave-step: 70ms;
+  --wave-duration: 360ms;
+  --wave-lift: -3px;
+  --wave-scale: 1.04;
+}
+
+@keyframes pop {
+  35% {
+    transform: scale(var(--pop-peak));
+  }
+
+  65% {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes wave {
+  40% {
+    transform: translateY(var(--wave-lift)) scale(var(--wave-scale));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .attendance button[data-popped],
+  .attendance button[data-popped] ion-icon,
+  .check-button[data-popped] .round-check {
+    animation: pop var(--pop-duration) ease-out;
+  }
+
+  .attendance button[data-popped] {
+    --pop-peak: var(--cell-pop);
+  }
+
+  .attendance button[data-popped] ion-icon {
+    --pop-peak: var(--icon-pop);
+  }
+
+  .check-button[data-popped] .round-check {
+    --pop-peak: var(--check-pop);
+  }
+
+  .streak[data-popped] {
+    --pop-peak: var(--streak-pop);
+    animation: pop var(--pop-duration) ease-out var(--streak-pop-delay);
+  }
+
+  .prayer-row:nth-child(1) {
+    --wave-order: 0;
+  }
+
+  .prayer-row:nth-child(2) {
+    --wave-order: 1;
+  }
+
+  .prayer-row:nth-child(3) {
+    --wave-order: 2;
+  }
+
+  .prayer-row:nth-child(4) {
+    --wave-order: 3;
+  }
+
+  [data-day-completed] .attendance button[aria-pressed='true'] {
+    --wave: wave var(--wave-duration) ease-in-out calc(var(--wave-delay) + var(--wave-order) * var(--wave-step));
+    animation: var(--wave);
+  }
+
+  [data-day-completed] .attendance button[aria-pressed='true'][data-popped] {
+    animation:
+      pop var(--pop-duration) ease-out,
+      var(--wave);
+  }
+}

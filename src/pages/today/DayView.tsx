@@ -18,6 +18,7 @@ import { hebrewDateLabel, holidayNames, weeklyParsha } from '../../domain/hebrew
 import { addDays } from '../../domain/logicalDay'
 import { defaultPlace, knownPlaces } from '../../domain/places'
 import { prayersForDay } from '../../domain/prayersForDay'
+import { missingPrayers } from '../../domain/reminder'
 import { streaks } from '../../domain/streaks'
 import { isLearningDay, WORN_AT_PRAYER } from '../../domain/types'
 import { usePeriodSwipe } from '../../hooks/usePeriodSwipe'
@@ -27,9 +28,11 @@ import { BackfillBanner } from './BackfillBanner'
 import { TODAY_COPY } from './copy'
 import { PrayerRow } from './PrayerRow'
 import { TorahRow } from './TorahRow'
+import { useMarkMotion } from './useMarkMotion'
 import { WeekSummary } from './WeekSummary'
 import { WornChecks } from './WornChecks'
 import './day.css'
+import './mark-motion.css'
 
 const BACK_LABELS: Record<Tab, string> = {
   today: COMMON_COPY.today,
@@ -63,6 +66,8 @@ export function DayView({ date, today, tab }: { date: string; today: string; tab
 
   const { areaRef, paneRef } = usePeriodSwipe({ ...period, periodKey: date })
   const { offerUndo, dismiss: dismissUndo } = useUndoToast()
+  const { played, play, stop } = useMarkMotion<string>()
+  const dayCompleted = played === date && missingPrayers(record, date).length === 0
 
   useEffect(() => () => void dismissUndo(), [date, dismissUndo])
   useIonViewWillLeave(() => void dismissUndo())
@@ -86,7 +91,7 @@ export function DayView({ date, today, tab }: { date: string; today: string; tab
           {records && dayStreaks && places && (
             <>
               {tab === 'today' && isToday && <BackfillBanner records={records} today={today} onOpen={openBackfillDay} />}
-              <div className="inset-group">
+              <div className="inset-group" data-day-completed={dayCompleted || undefined}>
                 {prayersForDay(date).map((prayer) => (
                   <PrayerRow
                     key={`${date}-${prayer}`}
@@ -97,6 +102,7 @@ export function DayView({ date, today, tab }: { date: string; today: string; tab
                     knownPlaces={places}
                     streak={prayer === 'musaf' ? null : dayStreaks[prayer].current}
                     offerUndo={offerUndo}
+                    dayMotion={{ play: () => play(date), stop }}
                   >
                     {prayer === WORN_AT_PRAYER && <WornChecks date={date} record={record} />}
                   </PrayerRow>

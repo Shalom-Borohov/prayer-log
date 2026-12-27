@@ -36,13 +36,14 @@ interface LearningFormProps {
   records: DayRecord[]
   target: LearningTarget
   onClose: () => void
+  onAdded: () => void
   onDeleted: (entry: LearningEntry, index: number) => void
 }
 
 const isKind = (value: SegmentValue | undefined): value is LearningKind =>
   LEARNING_KINDS.some((kind) => kind === value)
 
-function LearningForm({ date, records, target, onClose, onDeleted }: LearningFormProps) {
+function LearningForm({ date, records, target, onClose, onAdded, onDeleted }: LearningFormProps) {
   const save = useSave()
   const saving = useRef(false)
   const [draft, setDraft] = useState(() => withPlaceInRange(target.entry))
@@ -66,8 +67,13 @@ function LearningForm({ date, records, target, onClose, onDeleted }: LearningFor
     return false
   }
 
-  const store = () =>
-    commit(() => (index === null ? addLearning(date, draft) : replaceLearning(date, index, draft)))
+  async function store() {
+    if (index !== null) {
+      await commit(() => replaceLearning(date, index, draft))
+    } else if (await commit(() => addLearning(date, draft))) {
+      onAdded()
+    }
+  }
 
   async function remove(at: number) {
     if (await commit(() => removeLearning(date, at))) {
@@ -124,10 +130,20 @@ interface LearningSheetProps {
   isOpen: boolean
   onClose: () => void
   onDismissed: () => void
+  onAdded: () => void
   onDeleted: (entry: LearningEntry, index: number) => void
 }
 
-export function LearningSheet({ date, records, target, isOpen, onClose, onDismissed, onDeleted }: LearningSheetProps) {
+export function LearningSheet({
+  date,
+  records,
+  target,
+  isOpen,
+  onClose,
+  onDismissed,
+  onAdded,
+  onDeleted,
+}: LearningSheetProps) {
   return (
     <IonModal
       isOpen={isOpen}
@@ -135,7 +151,16 @@ export function LearningSheet({ date, records, target, isOpen, onClose, onDismis
       onDidDismiss={onDismissed}
       {...HALF_SHEET}
     >
-      {target && <LearningForm date={date} records={records} target={target} onClose={onClose} onDeleted={onDeleted} />}
+      {target && (
+        <LearningForm
+          date={date}
+          records={records}
+          target={target}
+          onClose={onClose}
+          onAdded={onAdded}
+          onDeleted={onDeleted}
+        />
+      )}
     </IonModal>
   )
 }

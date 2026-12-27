@@ -10,6 +10,7 @@ import type { OfferUndo } from '../../hooks/useToast'
 import { TODAY_COPY } from './copy'
 import { PlaceButton } from './PlaceButton'
 import { StreakBadge } from './StreakBadge'
+import { useMarkMotion } from './useMarkMotion'
 import { usePlacePicker } from './usePlacePicker'
 
 const ATTENDANCE_ICONS = {
@@ -26,6 +27,7 @@ interface PrayerRowProps {
   knownPlaces: string[]
   streak: number | null
   offerUndo: OfferUndo
+  dayMotion: { play: () => void; stop: () => void }
   children?: ReactNode
 }
 
@@ -37,6 +39,7 @@ export function PrayerRow({
   knownPlaces,
   streak,
   offerUndo,
+  dayMotion,
   children,
 }: PrayerRowProps) {
   const label = COMMON_COPY.prayers[prayer]
@@ -45,13 +48,21 @@ export function PrayerRow({
   const offered = attendancesFor(prayer)
   const pickPlace = usePlacePicker(date, prayer, knownPlaces)
   const save = useSave()
+  const { played, play, stop } = useMarkMotion<Attendance>()
+  const popped = played === attendance ? played : undefined
 
   async function mark(option: Attendance) {
+    stop()
+    dayMotion.stop()
+
     if (attendance === option) {
       const cleared = await save(setPrayer(date, prayer, null))
 
       if (cleared && record) {
-        offerUndo(TODAY_COPY.prayerCleared(label), () => void save(restorePrayer(record, prayer)))
+        offerUndo(TODAY_COPY.prayerCleared(label), () => {
+          dayMotion.stop()
+          void save(restorePrayer(record, prayer))
+        })
       }
 
       return
@@ -59,7 +70,17 @@ export function PrayerRow({
 
     const saved = await save(setPrayer(date, prayer, option, rememberedPlace))
 
-    if (saved && option === 'minyan' && !rememberedPlace) {
+    if (!saved) {
+      return
+    }
+
+    play(option)
+
+    if (!attendance) {
+      dayMotion.play()
+    }
+
+    if (option === 'minyan' && !rememberedPlace) {
       pickPlace()
     }
   }
@@ -69,7 +90,7 @@ export function PrayerRow({
       <div className="prayer-name">
         <div className="day-row-heading">
           <h2>{label}</h2>
-          {streak !== null && <StreakBadge streak={streak} />}
+          {streak !== null && <StreakBadge streak={streak} popped={popped === 'minyan'} />}
         </div>
         {attendance === 'minyan' && place && (
           <PlaceButton prayer={prayer} place={place} onClick={() => pickPlace(place)} />
@@ -89,6 +110,7 @@ export function PrayerRow({
               type="button"
               className={`attendance-${option}`}
               aria-pressed={picked}
+              data-popped={popped === option || undefined}
               onClick={() => mark(option)}
             >
               <IonIcon icon={ATTENDANCE_ICONS[option][picked ? 'picked' : 'idle']} aria-hidden="true" />
