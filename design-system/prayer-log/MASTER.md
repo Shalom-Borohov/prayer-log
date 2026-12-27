@@ -182,9 +182,12 @@ Noto Sans Hebrew everywhere except the recovery screen, which keeps the phone's 
 
 - **Press:** controls scale to .96 in 220ms, `ease-out`. Surfaces wider than about 200px change their fill instead.
 - **Picking a cell or check:** colour and shadow change in 150ms.
+- **A saved mark (spec decision 124):** `pop`, 360ms `ease-out`: up to a peak at 35%, down to .98 at 65%, then rest. The peak is 1.06 for a cell, 1.25 for its icon, 1.2 for a round check and 1.25 for the streak, which starts 120ms later.
+- **The day is complete:** `wave`, 360ms `ease-in-out`: each marked cell lifts 3px and grows to 1.04. It starts 480ms after the mark, once the streak has settled, and each row follows 70ms after the one above.
+- The values of both are in `src/pages/today/mark-motion.css`. Cells are 8px apart, so a cell can grow by no more than 4px at each side.
 - **Rows that come and go:** 250ms to open, 190ms to close, `cubic-bezier(0.77, 0, 0.175, 1)`, through `Expander`.
 - **Focus:** 3px `ring` with a 2px offset.
-- **Reduce Motion:** no scaling and no transitions; colour and fill still change.
+- **Reduce Motion:** no scaling, no pop, bump or wave, and no transitions; colour and fill still change.
 - Nothing animates when a page first opens.
 
 ## Ionic values

@@ -12,6 +12,7 @@ import { TODAY_COPY } from './copy'
 import { LearningRows } from './learning/LearningRows'
 import { type LearningTarget, LearningSheet } from './learning/LearningSheet'
 import { StreakBadge } from './StreakBadge'
+import { useMarkMotion } from './useMarkMotion'
 
 interface TorahRowProps {
   date: string
@@ -26,21 +27,44 @@ interface TorahRowProps {
 interface SheetState {
   target: LearningTarget | null
   open: boolean
+  learnedBefore: boolean
+  entryAdded: boolean
 }
+
+const CLOSED_SHEET: SheetState = { target: null, open: false, learnedBefore: false, entryAdded: false }
 
 export function TorahRow({ date, learned, note, entries, records, streak, offerUndo }: TorahRowProps) {
   const save = useSave()
   const { toast } = useToast()
   const hasEntries = Boolean(entries?.length)
   const [typed, setTyped] = useState<string | null>(null)
-  const [sheet, setSheet] = useState<SheetState>({ target: null, open: false })
+  const [sheet, setSheet] = useState(CLOSED_SHEET)
+  const { played, play, stop } = useMarkMotion<'torah'>()
+  const popped = learned && played === 'torah'
 
   function saveTyped(value: string) {
     setTyped(value)
     void save(setTorahNote(date, value))
   }
 
-  const openSheet = (entry: LearningEntry, index: number | null) => setSheet({ target: { entry, index }, open: true })
+  async function toggleLearned() {
+    stop()
+
+    if ((await save(setTorah(date, !learned))) && !learned) {
+      play('torah')
+    }
+  }
+
+  const openSheet = (entry: LearningEntry, index: number | null) =>
+    setSheet({ target: { entry, index }, open: true, learnedBefore: learned, entryAdded: false })
+
+  function sheetDismissed() {
+    setSheet(CLOSED_SHEET)
+
+    if (sheet.entryAdded && !sheet.learnedBefore) {
+      play('torah')
+    }
+  }
 
   return (
     <section className="day-row" role="group" aria-label={COMMON_COPY.torah}>
@@ -52,13 +76,14 @@ export function TorahRow({ date, learned, note, entries, records, streak, offerU
           aria-checked={learned}
           aria-disabled={hasEntries}
           aria-label={COMMON_COPY.learnedTorah}
-          onClick={() => (hasEntries ? toast(TODAY_COPY.learningKeepsTick) : save(setTorah(date, !learned)))}
+          data-popped={popped || undefined}
+          onClick={() => (hasEntries ? toast(TODAY_COPY.learningKeepsTick) : toggleLearned())}
         >
           <span className="round-check">{learned && <IonIcon icon={checkmark} aria-hidden="true" />}</span>
         </button>
         <div className="day-row-heading">
           <h2>{COMMON_COPY.learnedTorah}</h2>
-          <StreakBadge streak={streak} />
+          <StreakBadge streak={streak} popped={popped} />
         </div>
         <button
           type="button"
@@ -90,7 +115,8 @@ export function TorahRow({ date, learned, note, entries, records, streak, offerU
         target={sheet.target}
         isOpen={sheet.open}
         onClose={() => setSheet((current) => ({ ...current, open: false }))}
-        onDismissed={() => setSheet({ target: null, open: false })}
+        onDismissed={sheetDismissed}
+        onAdded={() => setSheet((current) => ({ ...current, entryAdded: true }))}
         onDeleted={(entry, index) =>
           offerUndo(TODAY_COPY.learningDeleted, () => void save(insertLearning(date, index, entry)))
         }
