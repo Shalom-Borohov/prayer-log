@@ -23,6 +23,7 @@ CI (`.github/workflows/ci.yml`) runs lint, test and build on PRs. `deploy.yml` d
 
 - `ios-screenshot.yml` screenshots the picked branch in Safari, light and dark, on an iPhone SE (2nd generation) simulator in Hebrew, Israel region and time. Run it by hand from the Actions tab (a branch cut before the workflow needs main merged in), or by a PR that edits it. It needs the `xcode-27` runner, the only one with iOS 27 simulators. It marks the branch's version as seen first, so מה חדש doesn't cover היום. The shots show a Safari tab, not the Home Screen app, so compare them with Safari on the phone.
 - `dependabot.yml` opens weekly PRs, only for versions out at least 7 days: npm minors and patches grouped, each npm major alone, and all actions together. It ignores majors of `react-router` and `react-router-dom`, because Ionic React 9.1's router accepts only 6 and 7 (the app is on 7 since #120, for a trivy CVE), and of `@types/node`, which follows CI's Node 26. The config matches the sibling apps'.
+- `overrides` in `package.json` lifts `domutils` to 4 for a trivy CVE. It comes in through Ionic React's `@stencil/react-output-target`, whose `html-react-parser` 5 still asks for 3; none of it is in the app's bundle. Drop the override once `npm ls domutils` shows 4.1 or later without it.
 
 ## Sources of truth
 

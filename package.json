@@ -47,5 +47,8 @@
     "workbox-precaching": "^7.4.1",
     "workbox-routing": "^7.4.1",
     "wrangler": "^4.172.1"
+  },
+  "overrides": {
+    "domutils": "^4.1.0"
   }
 }
