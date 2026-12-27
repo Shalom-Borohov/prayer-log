@@ -12,13 +12,14 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
+  container-type: inline-size;
 }
 
 .prayer-name {
   display: flex;
   flex: 1 0 100%;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
   min-width: 0;
   min-height: var(--name-line-height);
 }
@@ -36,6 +37,8 @@
 
 .day-row-top .day-row-heading {
   flex: 1;
+  flex-wrap: wrap;
+  row-gap: 0;
   min-width: 0;
 }
 
@@ -54,6 +57,10 @@
   white-space: nowrap;
 }
 
+.day-row-top .day-row-heading h2 {
+  white-space: normal;
+}
+
 .streak {
   display: inline-flex;
   align-items: center;
@@ -70,13 +77,15 @@
 
 .place-button {
   display: block;
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 0 1 auto;
+  min-width: 44px;
   min-height: calc(var(--name-line-height) + 2 * var(--name-line-reach));
   margin-block: calc(-1 * var(--name-line-reach));
-  padding: 0;
+  margin-inline: auto calc(-1 * var(--place-reach));
+  padding: 0 var(--place-reach);
   overflow: hidden;
   border: 0;
+  border-radius: var(--choice-radius);
   background: transparent;
   color: var(--app-label-secondary);
   font: inherit;
@@ -86,7 +95,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   touch-action: manipulation;
-  transition: scale var(--press-duration) var(--ease-out);
+  transition: background-color var(--pick-duration) ease-out;
+}
+
+.place-button:focus-visible {
+  outline-offset: -3px;
+}
+
+.place-button:active:not(:disabled) {
+  background: var(--app-fill);
 }
 
 .attendance {
@@ -160,8 +177,7 @@
 }
 
 .attendance button:active:not(:disabled),
-.check-button:active:not(:disabled),
-.place-button:active:not(:disabled) {
+.check-button:active:not(:disabled) {
   scale: var(--press-scale);
 }
 

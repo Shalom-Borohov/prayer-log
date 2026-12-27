@@ -1,0 +1,49 @@
+@container (width < 13em) {
+  .prayer-name {
+    display: contents;
+  }
+
+  .prayer-name .day-row-heading {
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    row-gap: 0;
+    min-height: var(--name-line-height);
+  }
+
+  .place-button {
+    order: 1;
+    max-width: calc(100% + 2 * var(--place-reach));
+    margin: 0 calc(-1 * var(--place-reach));
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    text-align: start;
+    white-space: normal;
+  }
+
+  .worn-checks {
+    order: 1;
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+}
+
+@container (width < 7.5em) {
+  .attendance {
+    grid-template-columns: 1fr;
+  }
+
+  .attendance > span {
+    display: none;
+  }
+
+  .attendance button {
+    grid-auto-flow: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .attendance button::after {
+    inset: calc(var(--choice-gap) / -2) 0;
+  }
+}

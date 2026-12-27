@@ -166,6 +166,8 @@ Light colours are in `tokens.css`. Dark colours are in `tokens-dark.css`, under 
 | Cell, switch button, + | radius 10px, 1px `border`, 44px tall, 8px apart; the three cells share the row's width in equal columns, and the + is 62px wide |
 | Inside a cell | 18px icon, the state's word under it at 11px, both in the cell's one text colour |
 | Prayer row | a 32px name line (name and streak at the start, place at the end), then the three cells on their own line |
+| Place name | as wide as its text plus 12px at each side, at least 44×44px, radius 10px; the text lines up with the cells' edge |
+| Prayer row, large text | row narrower than 13em: the place on its own wrapping line under the cells; narrower than 7.5em: the cells stacked at full width, 8px apart, icon beside word (spec decision 120) |
 | 7-day table | seven columns up to 26px, marks 18px (14px in the legend and over the count), count column 44px; the legend has four items: the three marks and the dash |
 | Bars in לוח | five fixed places (שחרית, מוסף, מנחה, ערבית, learning), 5px wide, 14px tall, 2px apart |
 | Bars in סטטיסטיקה | 6px wide, 14px tall, 2px apart, so 31 days fit beside the name at 375px; on large text they wrap |
@@ -176,17 +178,17 @@ Light colours are in `tokens.css`. Dark colours are in `tokens-dark.css`, under 
 
 ## Type
 
-Noto Sans Hebrew everywhere except the recovery screen, which keeps the phone's font. Sizes are written in rem (17px = 1rem) so they follow the phone's text size: main screen title 26px/700, title beside a back button or in a sheet 17px/700, prayer name 18px/700, body 16 to 17px, streak 14px/600, date line 14px, place 13px, state words in the cells 11px (the size of iOS's own tab bar labels). Digits are fixed-width in tables, counts and streaks only.
+Noto Sans Hebrew everywhere except the recovery screen, which keeps the phone's font. Sizes are written in rem (17px = 1rem) so they follow the phone's text size: main screen title 26px/700, title beside a back button or in a sheet 17px/700, prayer name 18px/700, body 16 to 17px, streak 14px/600, date line 14px, place 13px, state words in the cells 11px (the size of iOS's own tab bar labels). The tab bar's own labels are 11px too, and stop growing at 16px (spec decision 125). Digits are fixed-width in tables, counts and streaks only.
 
 ## Motion
 
-- **Press:** controls scale to .96 in 220ms, `ease-out`. Surfaces wider than about 200px change their fill instead.
+- **Press:** controls scale to .96 in 220ms, `ease-out`. Surfaces wider than about 200px change their fill to `muted` instead, and so does the place name at any width, because its width follows the name.
 - **Picking a cell or check:** colour and shadow change in 150ms.
 - **A saved mark (spec decision 124):** `pop`, 360ms `ease-out`: up to a peak at 35%, down to .98 at 65%, then rest. The peak is 1.06 for a cell, 1.25 for its icon, 1.2 for a round check and 1.25 for the streak, which starts 120ms later.
 - **The day is complete:** `wave`, 360ms `ease-in-out`: each marked cell lifts 3px and grows to 1.04. It starts 480ms after the mark, once the streak has settled, and each row follows 70ms after the one above.
 - The values of both are in `src/pages/today/mark-motion.css`. Cells are 8px apart, so a cell can grow by no more than 4px at each side.
 - **Rows that come and go:** 250ms to open, 190ms to close, `cubic-bezier(0.77, 0, 0.175, 1)`, through `Expander`.
-- **Focus:** 3px `ring` with a 2px offset.
+- **Focus:** 3px `ring` with a 2px offset. Where a card's edge or a neighbour would cover it (the place name, learning rows, לוח cells), the ring sits inside the control, with a -3px offset.
 - **Reduce Motion:** no scaling, no pop, bump or wave, and no transitions; colour and fill still change.
 - Nothing animates when a page first opens.
 
