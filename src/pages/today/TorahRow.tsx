@@ -2,8 +2,9 @@ import { IonIcon, IonInput } from '@ionic/react'
 import { add, checkmark } from 'ionicons/icons'
 import { useState } from 'react'
 import { COMMON_COPY } from '../../copy/common'
-import { insertLearning, setTorah, setTorahNote } from '../../data/repo'
-import { learningHints, startingEntry } from '../../domain/learningPlaces'
+import { repeatLearning, restoreLearning, setTorah, setTorahNote } from '../../data/repo'
+import { learningLabel } from '../../domain/learning'
+import { learningRows, startingEntry } from '../../domain/learningPlaces'
 import type { DayRecord, LearningEntry } from '../../domain/types'
 import { useSave } from '../../hooks/useSave'
 import { type OfferUndo, useToast } from '../../hooks/useToast'
@@ -11,6 +12,7 @@ import { NO_CAPTURE_CLASS } from '../../usage/usageTracking'
 import { TODAY_COPY } from './copy'
 import { LearningRows } from './learning/LearningRows'
 import { type LearningTarget, LearningSheet } from './learning/LearningSheet'
+import { type OneTapLog, savedNow } from './learning/oneTapLog'
 import { StreakBadge } from './StreakBadge'
 import { useMarkMotion } from './useMarkMotion'
 
@@ -40,6 +42,7 @@ export function TorahRow({ date, learned, note, entries, records, streak, offerU
   const [typed, setTyped] = useState<string | null>(null)
   const [sheet, setSheet] = useState(CLOSED_SHEET)
   const { played, play, stop } = useMarkMotion<'torah'>()
+  const { played: justLogged, play: playLogged } = useMarkMotion<OneTapLog>()
   const popped = learned && played === 'torah'
 
   function saveTyped(value: string) {
@@ -51,6 +54,20 @@ export function TorahRow({ date, learned, note, entries, records, streak, offerU
     stop()
 
     if ((await save(setTorah(date, !learned))) && !learned) {
+      play('torah')
+    }
+  }
+
+  async function logAgain(entry: LearningEntry) {
+    stop()
+
+    if (!(await save(repeatLearning(date, entry)))) {
+      return
+    }
+
+    playLogged(savedNow(entry))
+
+    if (!learned) {
       play('torah')
     }
   }
@@ -95,11 +112,14 @@ export function TorahRow({ date, learned, note, entries, records, streak, offerU
         </button>
       </div>
       <LearningRows
-        entries={entries}
-        hints={learningHints(records, date)}
+        rows={learningRows(records, date)}
+        justLogged={justLogged}
         onEdit={openSheet}
-        onHint={(entry) => openSheet(entry, null)}
+        onHint={(entry) => void logAgain(entry)}
       />
+      <p role="status" className={`visually-hidden ${NO_CAPTURE_CLASS}`}>
+        {justLogged && TODAY_COPY.learningLogged(learningLabel(justLogged.entry))}
+      </p>
       <IonInput
         className={`torah-note ${NO_CAPTURE_CLASS}`}
         aria-label={TODAY_COPY.torahNote}
@@ -117,8 +137,8 @@ export function TorahRow({ date, learned, note, entries, records, streak, offerU
         onClose={() => setSheet((current) => ({ ...current, open: false }))}
         onDismissed={sheetDismissed}
         onAdded={() => setSheet((current) => ({ ...current, entryAdded: true }))}
-        onDeleted={(entry, index) =>
-          offerUndo(TODAY_COPY.learningDeleted, () => void save(insertLearning(date, index, entry)))
+        onDeleted={(index) =>
+          entries && offerUndo(TODAY_COPY.learningDeleted, () => void save(restoreLearning(date, entries, index)))
         }
       />
     </section>

@@ -138,7 +138,7 @@ export function StatsInsights({ records, range, period, today }: StatsInsightsPr
 
   return (
     <>
-      <h3 className="facts-heading" id={headingId}>
+      <h3 className="visually-hidden" id={headingId}>
         {STATS_COPY.insights}
       </h3>
       <ul className={`inset-group facts ${NO_CAPTURE_CLASS}`} aria-labelledby={headingId}>

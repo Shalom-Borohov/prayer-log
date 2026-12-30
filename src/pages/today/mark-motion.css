@@ -31,7 +31,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .attendance button[data-popped],
   .attendance button[data-popped] ion-icon,
-  .check-button[data-popped] .round-check {
+  .check-button[data-popped] .round-check,
+  .learning-row[data-popped] .round-check {
     animation: pop var(--pop-duration) ease-out;
   }
 
@@ -43,7 +44,8 @@
     --pop-peak: var(--icon-pop);
   }
 
-  .check-button[data-popped] .round-check {
+  .check-button[data-popped] .round-check,
+  .learning-row[data-popped] .round-check {
     --pop-peak: var(--check-pop);
   }
 

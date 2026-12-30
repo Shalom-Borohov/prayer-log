@@ -3,6 +3,7 @@ import {
   addLearning,
   allDays,
   removeLearning,
+  repeatLearning,
   replaceLearning,
   setPlace,
   setPrayer,
@@ -189,12 +190,28 @@ describe('repo', () => {
     expect(await allDays()).toEqual([])
   })
 
-  it('adding a learning entry stores it and ticks למדתי', async () => {
+  it('adding a learning entry stores only the entry, not a tick by hand', async () => {
     await addLearning('2026-10-28', gemara('shabbat', 12))
 
     expect(await allDays()).toStrictEqual([
-      { date: '2026-10-28', prayers: {}, torah: true, learning: [gemara('shabbat', 12)] },
+      { date: '2026-10-28', prayers: {}, torah: false, learning: [gemara('shabbat', 12)] },
     ])
+  })
+
+  it('repeating last time\'s learning twice stores one entry', async () => {
+    await repeatLearning('2026-10-28', mishna('berakhot', 3))
+    await repeatLearning('2026-10-28', mishna('berakhot', 3))
+
+    expect(await allDays()).toStrictEqual([
+      { date: '2026-10-28', prayers: {}, torah: false, learning: [mishna('berakhot', 3)] },
+    ])
+  })
+
+  it('repeating last time\'s learning goes after the day\'s other entries', async () => {
+    await addLearning('2026-10-28', gemara('berakhot', 3))
+    await repeatLearning('2026-10-28', mishna('berakhot', 3))
+
+    expect((await allDays())[0].learning).toStrictEqual([gemara('berakhot', 3), mishna('berakhot', 3)])
   })
 
   it('keeps learning entries in the order they were added', async () => {
@@ -207,7 +224,6 @@ describe('repo', () => {
   it('editing a learning entry replaces only it and leaves למדתי alone', async () => {
     await addLearning('2026-10-28', gemara('shabbat', 12))
     await addLearning('2026-10-28', mishna('berakhot', 2))
-    await setTorah('2026-10-28', false)
     await replaceLearning('2026-10-28', 0, gemara('shabbat', 13))
 
     expect(await allDays()).toStrictEqual([
@@ -215,22 +231,23 @@ describe('repo', () => {
     ])
   })
 
-  it('deleting the last learning entry drops the field and leaves למדתי ticked', async () => {
+  it('deleting the last learning entry leaves nothing of the day it made', async () => {
     await addLearning('2026-10-28', gemara('shabbat', 12))
     await removeLearning('2026-10-28', 0)
 
-    expect(await allDays()).toStrictEqual([{ date: '2026-10-28', prayers: {}, torah: true }])
+    expect(await allDays()).toEqual([])
   })
 
-  it('deleting the last entry of a day stored unticked leaves למדתי ticked, as it showed', async () => {
+  it('deleting the last learning entry keeps a למדתי ticked by hand', async () => {
+    await setTorah('2026-10-28', true)
     await addLearning('2026-10-28', gemara('shabbat', 12))
-    await setTorah('2026-10-28', false)
     await removeLearning('2026-10-28', 0)
 
     expect(await allDays()).toStrictEqual([{ date: '2026-10-28', prayers: {}, torah: true }])
   })
 
   it('unticking למדתי keeps the learning entries and the day', async () => {
+    await setTorah('2026-10-28', true)
     await addLearning('2026-10-28', gemara('shabbat', 12))
     await setTorah('2026-10-28', false)
 
