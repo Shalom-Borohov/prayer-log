@@ -2,6 +2,14 @@ import type { Release } from './releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.33.0',
+    features: [
+      'ליד דף גמרא שנרשם מופיע כפתור ״מקבילות״: המקומות האחרים בש״ס שבהם כתוב אותו דבר, זה מול זה, עם סימון של המילים השונות',
+      'המקבילות נפתחות גם בלי אינטרנט',
+    ],
+    fixes: [],
+  },
+  {
     version: '1.32.1',
     features: [],
     fixes: [

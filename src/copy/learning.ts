@@ -71,3 +71,8 @@ export const LEARNING_COPY = {
   tractate: 'מסכת',
   places: { gemara: 'דף', mishna: 'פרק' } satisfies Record<LearningKind, string>,
 } as const
+
+export const PARALLELS_LABELS = {
+  amudAlef: 'ע״א',
+  amudBet: 'ע״ב',
+} as const

@@ -1,9 +1,11 @@
 import { IonIcon } from '@ionic/react'
 import { chevronBack } from 'ionicons/icons'
+import { hasParallels } from '../../../data/parallels/loadParallels'
 import { learningLabel } from '../../../domain/learning'
 import type { LearningEntry } from '../../../domain/types'
 import { NO_CAPTURE_CLASS } from '../../../usage/usageTracking'
 import { TODAY_COPY } from '../copy'
+import { ParallelsButton } from '../parallels/ParallelsButton'
 import './learning.css'
 
 interface LearningRowsProps {
@@ -17,15 +19,17 @@ export function LearningRows({ entries, hints, onEdit, onHint }: LearningRowsPro
   return (
     <>
       {entries?.map((entry, index) => (
-        <button
-          key={`entry-${index}`}
-          type="button"
-          className={`learning-row learning-entry ${NO_CAPTURE_CLASS}`}
-          onClick={() => onEdit(entry, index)}
-        >
-          <span className="learning-text">{learningLabel(entry)}</span>
-          <IonIcon icon={chevronBack} className="learning-chevron" aria-hidden="true" />
-        </button>
+        <div key={`entry-${index}`} className="learning-entry-row">
+          <button
+            type="button"
+            className={`learning-row learning-entry ${NO_CAPTURE_CLASS}`}
+            onClick={() => onEdit(entry, index)}
+          >
+            <span className="learning-text">{learningLabel(entry)}</span>
+            <IonIcon icon={chevronBack} className="learning-chevron" aria-hidden="true" />
+          </button>
+          {hasParallels(entry) && <ParallelsButton entry={entry} />}
+        </div>
       ))}
       {hints.map((hint, index) => (
         <button

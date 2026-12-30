@@ -37,6 +37,8 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 | Destructive | `#DC2626` | `--color-destructive` |
 | On Destructive | `#FFFFFF` | `--color-on-destructive` |
 | Ring | `#0369A1` | `--color-ring` |
+| Highlight | `#FFE2B0` | `--color-highlight` |
+| Highlight Line | `#B45309` | `--color-highlight-line` |
 
 **Color Notes:** Calm sky blue + done green
 
@@ -154,6 +156,7 @@ Light colours are in `tokens.css`. Dark colours are in `tokens-dark.css`, under 
 
 - A mark is never told by colour alone: green and blue have nearly the same brightness (1.02:1 in dark, 1.8:1 in light), so the icon or the shape always differs too.
 - A done check (למדתי תורה, תפילין, טלית) and the streak flame are `accent`. Links, the selected tab, picked switch buttons and today's circle in לוח are `primary`. A learning bar is `foreground`.
+- Words that differ between two parallels have a `highlight` fill and a 2px `highlight-line` underline, so the fill is never the only sign (spec decision 127).
 - In dark mode, unpicked cells, the + and unpicked switch buttons sit on `muted`, so they lift off the card.
 - Contrast was checked on both palettes: every text pair is at least 4.5:1, and the במניין and ביחידות marks are at least 3:1 on the card and the page. Red text sits on `card`, not `muted`, where it would be 4.15:1.
 

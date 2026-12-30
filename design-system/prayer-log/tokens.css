@@ -24,6 +24,8 @@
   --color-destructive: #DC2626;
   --color-on-destructive: #FFFFFF;
   --color-ring: #0369A1;
+  --color-highlight: #FFE2B0;
+  --color-highlight-line: #B45309;
   --font-heading: "Noto Sans Hebrew", sans-serif;
   --font-body: "Noto Sans Hebrew", sans-serif;
 }
