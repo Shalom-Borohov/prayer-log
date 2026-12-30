@@ -452,7 +452,7 @@ Decisions 60–81 no longer hold. They recorded two redesigns: Three stars (60�
 128. **Where the parallels come from (added 2026-12-30):** only pairs that Sefaria marks as מסורת הש״ס, from its export of 2026-12-01, with both sides in the Bavli. A reference to a whole page is skipped, because it names no passage. A pair is dropped only when one other pair contains both its sides.
     - Each quote matches the source letter for letter once the HTML tags are removed; `tools/parallels/verify_quotes.py` checks this.
     - The text is CC BY-NC and the links are CC BY. The sheet credits both, and the app must stay non-commercial while it carries the text.
-    - Parallels found by our own search are not shown. They wait until the search passes its sealed test and a learned friend has checked a sample.
+    - Parallels found by our own search are not shown for now (2026-12-30). The search missed the target of its sealed test (91.8% of the marked pairs in its first 10 results, target 95%), and no learned reader has checked its finds, so a wrong one would sit beside מסורת הש״ס as if it were as sure. Sefaria's other links support 734 of them. `tools/parallels/README.md` has the results and what would let them in.
 
 ## Assumptions (accepted by the user)
 

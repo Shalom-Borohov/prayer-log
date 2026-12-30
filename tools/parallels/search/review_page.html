@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>בדיקת מקבילות</title>
+<meta name="claude:search" content="A Hebrew, right-to-left review form that shows pairs of Talmud passages one at a time. The reader marks each pair as a parallel, a common phrase or unrelated, moves back and forth, and copies all the answers as text at the end. A labelling or judging sheet with a progress bar, in light and dark.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--primary:light-dark(#0369a1,#6cbdf0);--on-primary:light-dark(#fff,#04202f);--page:light-dark(#f0f9ff,#0b1218);--ink:light-dark(#0f172a,#eaf2f8);--card:light-dark(#fff,#15202a);--muted:light-dark(#dfeaf2,#1f2c38);--quiet:light-dark(#475569,#a7b6c4);--line:light-dark(#64748b,#7d90a2);--shared:light-dark(#ffe2b0,#5c3b0c);--shared-line:light-dark(#b45309,#f5b45a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 "Noto Sans Hebrew",Arial,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:20px 16px 210px}
+h1{font-size:clamp(24px,5vw,32px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
+p{margin:0}
+.lead{color:var(--quiet);max-width:62ch}
+.credit{color:var(--quiet);font-size:14px;margin-top:18px}
+.credit a{color:var(--primary);display:inline-block;padding-block:4px}
+.meter{display:flex;align-items:center;gap:12px;margin:18px 0 14px;font-variant-numeric:tabular-nums}
+progress{flex:1;height:8px;appearance:none;border:0;border-radius:4px;background:var(--muted);overflow:hidden}
+progress::-webkit-progress-bar{background:var(--muted)}
+progress::-webkit-progress-value{background:var(--primary)}
+progress::-moz-progress-bar{background:var(--primary)}
+#pair{display:grid;gap:14px}
+#pair:focus,#summary:focus{outline:none}
+#pair[hidden],#done[hidden],footer[hidden],[hidden]{display:none}
+article{background:var(--card);border-radius:18px;padding:16px 18px 20px}
+h2{font-size:16px;color:var(--quiet);font-weight:600;margin:0 0 8px}
+article p{font-size:20px;line-height:1.85;overflow-wrap:anywhere}
+mark{background:var(--shared);color:inherit;border-radius:5px;padding:1px 0;box-shadow:inset 0 -2px var(--shared-line);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+footer{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--muted);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+footer>div{max-width:1068px;margin:auto}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+button{font:inherit;min-height:48px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 10px;cursor:pointer;touch-action:manipulation}
+button:hover{background:var(--muted)}
+button:active{opacity:.75}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.answers button{font-weight:700;min-height:60px;line-height:1.25}
+.answers small{display:block;font-weight:400;font-size:13px}
+button[aria-pressed=true],.main{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+button[aria-pressed=true]:hover,.main:hover{background:var(--primary)}
+.moves{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.moves button{border-color:transparent;color:var(--primary)}
+#done{background:var(--card);border-radius:18px;padding:22px 18px;display:grid;gap:14px;justify-items:start}
+#done h2{font-size:22px;color:var(--ink);margin:0}
+#status{min-height:1.6em;color:var(--quiet)}
+textarea{width:100%;min-height:180px;font:16px/1.5 monospace;direction:ltr;text-align:left;border-radius:12px;border:1px solid var(--line);background:var(--page);color:var(--ink);padding:10px}
+textarea[hidden]{display:none}
+@media(min-width:760px){#pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}main{padding-bottom:180px}}
+</style>
+</head>
+<body>
+<main>
+<h1>האם שני הקטעים מקבילים?</h1>
+<p class="lead" id="lead">בכל פעם מופיעים שני קטעים מהבבלי, והמילים ששניהם חולקים באותו סדר מסומנות. אם קשה להחליט, אפשר לדלג ולחזור אחר כך. התשובות נשמרות בדפדפן הזה בלבד, ובסוף מעתיקים אותן ושולחים.</p>
+<p class="lead" id="unsaved" hidden>הדפדפן הזה לא שומר את התשובות. כדאי להעתיק אותן לפני שסוגרים את הדף.</p>
+<div class="meter"><progress id="bar" aria-label="כמה זוגות נענו" value="0" max="1"></progress><span id="count"></span></div>
+<section id="pair" tabindex="-1" aria-label="שני הקטעים"></section>
+<section id="done" hidden>
+<h2 id="summary" tabindex="-1"></h2>
+<p id="advice"></p>
+<button class="main" id="copy">העתקת התשובות</button>
+<button id="skipped">לזוגות שדילגת עליהם</button>
+<button id="again">חזרה לזוגות</button>
+<p id="status" role="status"></p>
+<textarea id="text" readonly hidden aria-label="התשובות כטקסט"></textarea>
+</section>
+<p class="credit">הטקסט: מהדורת ויליאם דוידסון, תלמוד קורן נאה, דרך ספריא (<a href="https://creativecommons.org/licenses/by-nc/4.0/" dir="ltr">CC BY-NC</a>)</p>
+</main>
+<footer><div>
+<div class="answers" role="group" aria-label="התשובה שלך">
+<button data-answer="parallel" aria-pressed="false">מקבילה<small>אותו עניין, גם במילים אחרות</small></button>
+<button data-answer="phrase" aria-pressed="false">ביטוי שגור<small>רק לשון שחוזרת בש״ס</small></button>
+<button data-answer="no" aria-pressed="false">לא<small>אין קשר של ממש</small></button>
+</div>
+<div class="moves"><button id="back">הקודם</button><button id="finish">לסיום ולהעתקה</button><button id="next">דילוג</button></div>
+</div></footer>
+<script type="application/json" id="data">__PAIRS__</script>
+<script>
+{
+  const DOUBLE_TAP_MS = 400;
+  const STORE = 'talmud-parallels-check-__REVIEW__';
+  const pairs = JSON.parse(document.getElementById('data').textContent);
+  const find = id => document.getElementById(id);
+  const answerButtons = [...document.querySelectorAll('[data-answer]')];
+  let answers = {};
+  let position = 0;
+  let shownAt = 0;
+
+  const read = () => {
+    try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
+  };
+
+  const save = () => {
+    try { localStorage.setItem(STORE, JSON.stringify(answers)); } catch { find('unsaved').hidden = false; }
+  };
+
+  const firstOpen = () => pairs.findIndex(pair => !answers[pair.id]);
+  const answered = () => pairs.filter(pair => answers[pair.id]).length;
+  const answersText = () => ['בדיקת מקבילות __REVIEW__', ...pairs.filter(pair => answers[pair.id]).map(pair => pair.id + ' ' + answers[pair.id])].join('\n');
+
+  const passage = side => {
+    const card = document.createElement('article');
+    const title = document.createElement('h2');
+    const text = document.createElement('p');
+    title.textContent = side.ref;
+    side.parts.forEach(([words, shared], index) => {
+      if (index) { text.append(' '); }
+      if (!shared) { text.append(words); return; }
+      const mark = document.createElement('mark');
+      mark.textContent = words;
+      text.append(mark);
+    });
+    card.append(title, text);
+    return card;
+  };
+
+  const showMeter = () => {
+    find('bar').max = pairs.length;
+    find('bar').value = answered();
+  };
+
+  const showPair = () => {
+    const pair = pairs[position];
+    find('pair').hidden = false;
+    find('done').hidden = true;
+    document.querySelector('footer').hidden = false;
+    find('pair').replaceChildren(...pair.sides.map(passage));
+    find('count').textContent = 'זוג ' + (position + 1) + ' מתוך ' + pairs.length;
+    answerButtons.forEach(button => button.setAttribute('aria-pressed', String(answers[pair.id] === button.dataset.answer)));
+    find('back').disabled = position === 0;
+    find('next').textContent = answers[pair.id] ? 'הבא' : 'דילוג';
+    find('lead').hidden = position > 0;
+    showMeter();
+    scrollTo(0, 0);
+    find('pair').focus({preventScroll: true});
+    shownAt = performance.now();
+  };
+
+  const showDone = () => {
+    const missing = pairs.length - answered();
+    find('pair').hidden = true;
+    find('lead').hidden = true;
+    document.querySelector('footer').hidden = true;
+    find('done').hidden = false;
+    find('count').textContent = answered() + ' מתוך ' + pairs.length + ' נענו';
+    find('summary').textContent = missing ? 'נשארו ' + missing + ' זוגות בלי תשובה' : 'סיימת, תודה!';
+    find('advice').textContent = 'העתקת התשובות תעתיק רשימה קצרה. צריך להדביק אותה בהודעה ולשלוח.';
+    find('skipped').hidden = !missing;
+    find('status').textContent = '';
+    find('text').hidden = true;
+    showMeter();
+    scrollTo(0, 0);
+    find('summary').focus({preventScroll: true});
+  };
+
+  const move = target => {
+    if (target >= pairs.length) { showDone(); return; }
+    position = Math.max(0, target);
+    showPair();
+  };
+
+  answerButtons.forEach(button => button.addEventListener('click', () => {
+    if (performance.now() - shownAt < DOUBLE_TAP_MS) { return; }
+    answers[pairs[position].id] = button.dataset.answer;
+    save();
+    move(position + 1);
+  }));
+  find('back').addEventListener('click', () => move(position - 1));
+  find('next').addEventListener('click', () => move(position + 1));
+  find('finish').addEventListener('click', showDone);
+  find('again').addEventListener('click', () => move(position));
+  find('skipped').addEventListener('click', () => move(firstOpen()));
+  find('copy').addEventListener('click', async () => {
+    const text = answersText();
+    try {
+      await navigator.clipboard.writeText(text);
+      find('status').textContent = 'התשובות הועתקו';
+    } catch {
+      find('text').value = text;
+      find('text').hidden = false;
+      find('text').select();
+      find('status').textContent = 'ההעתקה לא הצליחה. הטקסט מסומן למטה, ואפשר להעתיק אותו משם.';
+    }
+  });
+
+  const start = kept => {
+    answers = {...read(), ...kept?.answers};
+    save();
+    const open = firstOpen();
+
+    if (open === -1) { showDone(); } else { move(kept?.position ?? open); }
+  };
+
+  const hot = window.claude?.hot;
+  hot?.snapshot?.(() => ({answers, position}));
+  if (hot?.ready) { hot.ready(start); } else { start(hot?.data); }
+}
+</script>
+</body>
+</html>
