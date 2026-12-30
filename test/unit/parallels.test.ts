@@ -16,6 +16,7 @@ const TEMURAH: TractateParallels = {
     { here: ['6a:13'], there: { tractate: 'bavaKamma', segments: ['28a:29'] } },
     { here: ['6a:13'], there: { tractate: 'chullin', segments: ['2a:1', '2a:2'] } },
     { here: ['6b:2'], there: { tractate: 'bavaKamma', segments: ['28a:29'] } },
+    { here: ['6b:2'], there: { tractate: 'yoma', segments: ['63b:2'] }, isFound: true },
     { here: ['7a:1'], there: { tractate: 'bavaKamma', segments: ['28a:29'] } },
   ],
 }
@@ -23,6 +24,7 @@ const TEMURAH: TractateParallels = {
 const PARTNERS = {
   bavaKamma: { segments: { '28a:29': 'כדתניא המפקיר את כרמו' }, links: [] },
   chullin: { segments: { '2a:1': 'הכל שוחטין', '2a:2': 'ושחיטתן כשרה' }, links: [] },
+  yoma: { segments: { '63b:2': 'אמר ליה רבא' }, links: [] },
 }
 
 const DAF_VAV = gemara('temurah', 6)
@@ -67,7 +69,17 @@ describe('the parallels of a daf', () => {
     expect(passages[1].pairs[1]).toEqual({
       here: { reference: 'תמורה ו ע״א', text: 'דתניא המפקיר כרמו והשכים לשחר' },
       there: { reference: 'חולין ב ע״א', text: 'הכל שוחטין ושחיטתן כשרה' },
+      isFound: false,
     })
+  })
+
+  it('says which pairs our own search found', () => {
+    const [, onAmudBet] = amudGroups(DAF_VAV, TEMURAH, PARTNERS)
+
+    expect(onAmudBet.passages[0].pairs.map(({ there, isFound }) => [there.reference, isFound])).toEqual([
+      ['בבא קמא כח ע״א', false],
+      ['יומא סג ע״ב', true],
+    ])
   })
 
   it('names both עמודים of a passage that crosses pages, and lists it on both dapim', () => {

@@ -7,8 +7,8 @@ from difflib import SequenceMatcher
 from itertools import groupby
 from pathlib import Path
 
+from confidence import SHOWN_CONFIDENCE
 from corpus import words_of
-from evaluation import SHOWN_CONFIDENCE
 from new_parallels import MIN_PASSAGE_WORDS
 
 TEMPLATE = Path(__file__).with_name("review_page.html")

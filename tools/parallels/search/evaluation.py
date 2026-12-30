@@ -2,6 +2,7 @@ from collections import defaultdict
 
 import numpy as np
 
+from confidence import SHOWN_CONFIDENCE
 from corpus import longest_shared_run
 from features import ABSOLUTE_COLUMNS, FEATURE_NAMES, compare_queries
 from ranking import marked_with_any_of, partners_by_query, partners_by_segment
@@ -9,7 +10,6 @@ from ranking import marked_with_any_of, partners_by_query, partners_by_segment
 NOT_FOUND = 10**6
 REWORDED_LONGEST_RUN = 5
 REPORTED_RANKS = (1, 5, 10, 20, 50, 200)
-SHOWN_CONFIDENCE = 0.7
 BASELINE_COLUMN = FEATURE_NAMES.index("exact_rank")
 
 
