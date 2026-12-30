@@ -45,6 +45,8 @@ $SEARCH make-review $DATA/text $DATA/links/dev.json $DATA/found/new.json review.
 $SEARCH count-answers $DATA/review/key.json answers.txt
 ```
 
+The dependency check in `ci.yml` lets one known LightGBM flaw through, `GHSA-fhjh-xqqj-cjf5`, because every version up to 4.7.0 has it and no fix is out. It takes a crafted model file to use it. The search loads only models that it trained itself, so never point it at a model from elsewhere. Remove the exception, and raise the version in `requirements.txt`, when LightGBM ships a fix.
+
 `find` reads the sealed pairs only to leave them out of the new ones, and prints counts only.
 
 ### Results (2026-12-30)
