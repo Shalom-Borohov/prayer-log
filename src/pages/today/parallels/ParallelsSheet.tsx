@@ -34,9 +34,14 @@ function AmudParallels({ group }: { group: AmudGroup }) {
   )
 }
 
-function Credits() {
+function Credits({ groups }: { groups: AmudGroup[] }) {
+  const pairs = groups.flatMap(({ passages }) => passages.flatMap((passage) => passage.pairs))
+  const hasFound = pairs.some(({ isFound }) => isFound)
+  const hasMarked = pairs.some(({ isFound }) => !isFound)
+
   return (
     <footer className="parallels-credits">
+      {hasFound && <p>{PARALLELS_COPY.foundNote}</p>}
       <p>
         {PARALLELS_COPY.textCredit} (
         <a href={TEXT_LICENCE_URL} target="_blank" rel="noreferrer">
@@ -45,7 +50,7 @@ function Credits() {
         )
       </p>
       <p>
-        {PARALLELS_COPY.linksCredit} (
+        {hasMarked ? PARALLELS_COPY.markedLinksCredit : PARALLELS_COPY.lawLinksCredit} (
         <a href={LINKS_LICENCE_URL} target="_blank" rel="noreferrer">
           {PARALLELS_COPY.linksLicence}
         </a>
@@ -90,7 +95,7 @@ function Parallels({ entry }: { entry: GemaraEntry }) {
       {opened?.groups.map((group) => (
         <AmudParallels key={group.label} group={group} />
       ))}
-      {opened && <Credits />}
+      {opened && <Credits groups={opened.groups} />}
     </div>
   )
 }

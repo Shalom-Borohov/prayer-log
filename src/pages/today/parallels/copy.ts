@@ -11,8 +11,13 @@ export const PARALLELS_COPY = {
   showWhole: (reference: string) => `הצגת הקטע המלא, ${reference}`,
   identical: 'נוסח זהה',
   mostlyDifferent: 'הנוסח שונה ברובו',
+  foundBySearch: 'נמצאה בחיפוש ממוחשב, לא נבדקה',
+  foundReference: (reference: string) => `${reference}, נמצאה בחיפוש ממוחשב`,
+  foundNote:
+    'מקבילות שנמצאו בחיפוש ממוחשב לא נלקחו ממסורת הש״ס. הן מופיעות כאן כי בספריא אותו מקור הלכתי מקושר לשני הקטעים. תלמיד חכם לא בדק אותן, וייתכנו טעויות. מצאת טעות? אפשר להעתיק את הקטע ולדווח בהגדרות, ב״דיווח על באג / הצעה״.',
   textCredit: 'הטקסט: מהדורת ויליאם דוידסון, תלמוד קורן נאה, דרך ספריא',
   textLicence: 'CC BY-NC',
-  linksCredit: 'המקבילות: מסורת הש״ס, מתוך ספריא, אחרי סינון',
+  markedLinksCredit: 'מקבילות ממסורת הש״ס: מתוך ספריא, אחרי סינון',
+  lawLinksCredit: 'הקישורים למקורות ההלכתיים: מתוך ספריא',
   linksLicence: 'CC BY',
 } as const

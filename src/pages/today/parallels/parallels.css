@@ -82,6 +82,8 @@
 .parallel-pair {
   display: grid;
   gap: 12px;
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 @container (width >= 18em) {
@@ -131,6 +133,8 @@
 
 .show-whole {
   position: relative;
+  -webkit-user-select: none;
+  user-select: none;
   padding: 0 10px;
   border: 0;
   border-radius: 6px;
@@ -148,10 +152,15 @@
   color: var(--color-on-primary);
 }
 
+.found-by-search,
 .closeness {
   margin: 8px 0 0;
   color: var(--app-label-secondary);
   font-size: 0.8125rem;
+}
+
+.found-by-search {
+  margin: 0 0 8px;
 }
 
 .parallels-credits {

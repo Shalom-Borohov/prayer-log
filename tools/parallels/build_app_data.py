@@ -63,15 +63,23 @@ def keys(side):
     return [segment_key(page_index, segment_index) for _, page_index, segment_index in side]
 
 
-def build(texts, pairs):
+def app_link(here, there, is_found):
+    link = {"here": keys(here), "there": {"tractate": tractate_id(there[0][0]), "segments": keys(there)}}
+
+    return {**link, "isFound": True} if is_found else link
+
+
+def build(texts, marked_pairs, found_pairs):
     segments = defaultdict(dict)
     links = defaultdict(list)
     dapim = defaultdict(set)
 
-    for first, second in pairs:
+    labelled_pairs = [(pair, False) for pair in marked_pairs] + [(pair, True) for pair in found_pairs]
+
+    for (first, second), is_found in labelled_pairs:
         for here, there in ((first, second), (second, first)):
             title = here[0][0]
-            links[title].append((here, there))
+            links[title].append((here[0], is_found, len(here), there, here))
 
             for _, page_index, segment_index in here:
                 text = plain_text(texts[title][page_index][segment_index])
@@ -82,8 +90,7 @@ def build(texts, pairs):
         tractate_id(title): {
             "segments": {segment_key(*place): segments[title][place] for place in sorted(segments[title])},
             "links": [
-                {"here": keys(here), "there": {"tractate": tractate_id(there[0][0]), "segments": keys(there)}}
-                for here, there in sorted(links[title], key=lambda link: (link[0][0], len(link[0]), link[1]))
+                app_link(here, there, is_found) for _, is_found, _, there, here in sorted(links[title])
             ],
         }
         for title in sorted(links)
@@ -96,17 +103,19 @@ def write_json(path, content):
     path.write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
-def main(text_dir, output_dir, *pair_files):
+def main(text_dir, output_dir, found_file, *marked_files):
     texts = load_texts(Path(text_dir))
-    all_pairs = load_pairs([Path(path) for path in pair_files])
-    pairs = without_contained(all_pairs)
-    files, dapim = build(texts, pairs)
+    found_pairs = load_pairs([Path(found_file)])
+    all_marked_pairs = load_pairs([Path(path) for path in marked_files])
+    marked_pairs = without_contained(all_marked_pairs)
+    files, dapim = build(texts, marked_pairs, found_pairs)
 
     for tractate, content in files.items():
         write_json(Path(output_dir) / "tractates" / f"{tractate}.json", content)
 
     write_json(Path(output_dir) / "dapimWith.json", dapim)
-    print("pairs", len(all_pairs), "kept", len(pairs), "tractates", len(files), "dapim", sum(map(len, dapim.values())))
+    print("marked", len(all_marked_pairs), "kept", len(marked_pairs), "found", len(found_pairs))
+    print("tractates", len(files), "dapim", sum(map(len, dapim.values())))
 
 
 if __name__ == "__main__":

@@ -18,16 +18,21 @@ const TEMURAH_VAV = 'תמורה דף ו׳'
 
 const PICTURE_PAIR = 'בבא קמא כח ע״א'
 
+const FOUND_NOTE =
+  /^מקבילות שנמצאו בחיפוש ממוחשב לא נלקחו ממסורת הש״ס\. הן מופיעות כאן כי בספריא אותו מקור הלכתי מקושר לשני הקטעים\. .*״דיווח על באג \/ הצעה״\.$/
+
 const log = (...learning: LearningEntry[]) => db.days.put(day(TODAY, { torah: true, learning }))
 
 const markedWords = (card: Element) => Array.from(card.querySelectorAll('mark')).map((mark) => mark.textContent)
 
-async function openTemurahVav() {
-  await log(gemara('temurah', 6))
+async function openDaf(entry: LearningEntry, place: string) {
+  await log(entry)
   renderAt('/tabs/today')
 
-  return openParallels(TEMURAH_VAV)
+  return openParallels(place)
 }
+
+const openTemurahVav = () => openDaf(gemara('temurah', 6), TEMURAH_VAV)
 
 describe('parallels of a logged daf', () => {
   let missing: Set<string>
@@ -138,6 +143,31 @@ describe('parallels of a logged daf', () => {
     await waitFor(() => expect(toasts()).toEqual(['עדיין לא הצלחנו. אפשר לנסות שוב בהמשך.']))
     expect(await cardWith(sheet, 'חולין')).toBeInTheDocument()
     expect(within(sheet).getByText('חלק מהמקבילות לא נפתחו')).toBeInTheDocument()
+  })
+
+  it('explains the found pairs at the end of a daf that has some', async () => {
+    const sheet = await openTemurahVav()
+    await cardWith(sheet, PICTURE_PAIR)
+
+    expect(within(sheet).getAllByText('נמצאה בחיפוש ממוחשב, לא נבדקה')).toHaveLength(1)
+    expect(within(sheet).getByText(FOUND_NOTE)).toBeInTheDocument()
+    expect(within(sheet).getByText(/מקבילות ממסורת הש״ס: מתוך ספריא, אחרי סינון/)).toBeInTheDocument()
+  })
+
+  it('says nothing about found pairs on a daf without any', async () => {
+    const sheet = await openDaf(gemara('temurah', 7), 'תמורה דף ז׳')
+
+    expect(await within(sheet).findByText(/מקבילות ממסורת הש״ס: מתוך ספריא, אחרי סינון/)).toBeInTheDocument()
+    expect(sheet).not.toHaveTextContent('חיפוש ממוחשב')
+  })
+
+  it('does not credit מסורת הש״ס on a daf with only found pairs', async () => {
+    const sheet = await openDaf(gemara('chullin', 41), 'חולין דף מ״א')
+
+    expect(await within(sheet).findByText(/הקישורים למקורות ההלכתיים: מתוך ספריא/)).toBeInTheDocument()
+    expect(within(sheet).getByText(FOUND_NOTE)).toBeInTheDocument()
+    expect(within(sheet).queryByText(/מקבילות ממסורת הש״ס/)).not.toBeInTheDocument()
+    expect(within(sheet).getByRole('link', { name: 'CC BY' })).toBeInTheDocument()
   })
 
   it('credits the text and the links with their licences', async () => {

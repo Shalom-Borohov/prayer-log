@@ -2,6 +2,13 @@ import type { Release } from './releases'
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.35.0',
+    features: [
+      'ב״מקבילות״ נוספו מאות מקבילות שנמצאו בחיפוש ממוחשב. מעל כל אחת מהן כתוב שהיא לא נבדקה, וייתכנו טעויות',
+    ],
+    fixes: [],
+  },
+  {
     version: '1.34.0',
     features: [
       'נגיעה אחת על הלימוד מהפעם הקודמת רושמת אותו',

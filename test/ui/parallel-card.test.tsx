@@ -4,10 +4,10 @@ import { ParallelCard } from '../../src/pages/today/parallels/ParallelCard'
 
 const LONG_ENDING = 'לומר בתוך ביתו ערב שבת עם חשכה'
 
-const renderPair = (here: string, there: string) =>
+const renderPair = (here: string, there: string, isFound = false) =>
   render(
     <ParallelCard
-      pair={{ here: { reference: 'שבת לד ע״א', text: here }, there: { reference: 'גיטין ז ע״א', text: there } }}
+      pair={{ here: { reference: 'שבת לד ע״א', text: here }, there: { reference: 'גיטין ז ע״א', text: there }, isFound }}
     />,
   )
 
@@ -38,6 +38,24 @@ describe('a parallel card', () => {
     expect(screen.getByText('נוסח זהה')).toBeInTheDocument()
   })
 
+  it('says above the passages that a pair was found by a computer search, and in its first heading', () => {
+    renderPair('שלשה דברים צריך אדם', 'שלשה דברים צריך', true)
+
+    const label = screen.getByText('נמצאה בחיפוש ממוחשב, לא נבדקה')
+    const [here, there] = screen.getAllByRole('heading', { level: 4 })
+
+    expect(label.compareDocumentPosition(here) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(here).toHaveAccessibleName('שבת לד ע״א, נמצאה בחיפוש ממוחשב')
+    expect(there).toHaveAccessibleName('גיטין ז ע״א')
+  })
+
+  it('says nothing about a search on a marked pair', () => {
+    renderPair('שלשה דברים צריך אדם', 'שלשה דברים צריך')
+
+    expect(screen.queryByText(/חיפוש ממוחשב/)).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'שבת לד ע״א' })).toBeInTheDocument()
+  })
+
   it('stacks a pair once either passage shows more than 25 words', () => {
     const twentyFive = Array.from({ length: 25 }, () => 'אמר').join(' ')
     const { container, rerender } = renderPair(twentyFive, twentyFive)
@@ -46,7 +64,7 @@ describe('a parallel card', () => {
     expect(card()).toHaveAttribute('data-side-by-side')
     rerender(
       <ParallelCard
-        pair={{ here: { reference: 'א', text: twentyFive }, there: { reference: 'ב', text: `${twentyFive} אמר` } }}
+        pair={{ here: { reference: 'א', text: twentyFive }, there: { reference: 'ב', text: `${twentyFive} אמר` }, isFound: false }}
       />,
     )
     expect(card()).not.toHaveAttribute('data-side-by-side')

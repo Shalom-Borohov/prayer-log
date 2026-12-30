@@ -41,12 +41,13 @@ function Run({ run }: { run: WordingRun }) {
 
 interface PassageTextProps {
   passage: Passage
+  spokenReference?: string
   visible: VisibleRuns
   isWhole: boolean
   onShowWhole: () => void
 }
 
-function PassageText({ passage, visible, isWhole, onShowWhole }: PassageTextProps) {
+function PassageText({ passage, spokenReference, visible, isWhole, onShowWhole }: PassageTextProps) {
   const text = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
@@ -68,7 +69,7 @@ function PassageText({ passage, visible, isWhole, onShowWhole }: PassageTextProp
 
   return (
     <div>
-      <h4>{passage.reference}</h4>
+      <h4 aria-label={spokenReference}>{passage.reference}</h4>
       <p ref={text} tabIndex={-1}>
         {visible.foldedStart && <>{showWhole} </>}
         {visible.runs.map((run, index) => (
@@ -94,9 +95,11 @@ export function ParallelCard({ pair }: { pair: ParallelPair }) {
 
   return (
     <article className="inset-group parallel-card" data-side-by-side={isSideBySide || undefined}>
+      {pair.isFound && <p className="found-by-search">{PARALLELS_COPY.foundBySearch}</p>}
       <div className="parallel-pair">
         <PassageText
           passage={pair.here}
+          spokenReference={pair.isFound ? PARALLELS_COPY.foundReference(pair.here.reference) : undefined}
           visible={here}
           isWhole={whole.here}
           onShowWhole={() => setWhole((current) => ({ ...current, here: true }))}

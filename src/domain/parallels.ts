@@ -6,6 +6,7 @@ import type { LearningEntry } from './types'
 interface ParallelLink {
   here: string[]
   there: { tractate: GemaraTractate; segments: string[] }
+  isFound?: true
 }
 
 export interface TractateParallels {
@@ -25,6 +26,7 @@ export interface Passage {
 export interface ParallelPair {
   here: Passage
   there: Passage
+  isFound: boolean
 }
 
 interface PassageGroup {
@@ -78,7 +80,7 @@ export function linksOnDaf(source: TractateParallels, daf: number): ParallelLink
 export function amudGroups(entry: GemaraEntry, source: TractateParallels, partners: PartnerTractates): AmudGroup[] {
   const groups: AmudGroup[] = []
 
-  for (const { here, there } of source.links) {
+  for (const { here, there, isFound = false } of source.links) {
     const firstOnDaf = here.find((segment) => dafOf(segment) === entry.daf)
     const partner = partners[there.tractate]
 
@@ -91,6 +93,7 @@ export function amudGroups(entry: GemaraEntry, source: TractateParallels, partne
     const pair = {
       here: passageOf(entry.tractate, here, source.segments),
       there: passageOf(there.tractate, there.segments, partner.segments),
+      isFound,
     }
 
     let group = groups.find((existing) => existing.label === label)

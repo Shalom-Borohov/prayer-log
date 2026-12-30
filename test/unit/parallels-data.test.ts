@@ -42,4 +42,29 @@ describe('the shipped parallels', () => {
     expect(missing).toHaveLength(0)
     expect([...linkedDapim].toSorted((lower, higher) => lower - higher)).toEqual(dapimWithButton)
   })
+
+  it('lists the marked parallels of a passage before the found ones', () => {
+    const outOfOrder = [...files].flatMap(([tractate, { links }]) =>
+      links
+        .filter(({ here, isFound }, index) => !isFound && links[index - 1]?.isFound && links[index - 1].here[0] === here[0])
+        .map(({ here }) => `${tractate} ${here[0]}`),
+    )
+
+    expect(outOfOrder).toEqual([])
+  })
+
+  it('says that a pair was found in both of its tractates', () => {
+    const sideOf = (tractate: string, segments: string[]) => `${tractate} ${segments.join()}`
+
+    const found = [...files].flatMap(([tractate, { links }]) =>
+      links
+        .filter(({ isFound }) => isFound)
+        .map(({ here, there }) => [sideOf(tractate, here), sideOf(there.tractate, there.segments)]),
+    )
+
+    const names = new Set(found.map((sides) => sides.join(' = ')))
+
+    expect(found).toHaveLength(854)
+    expect(found.filter(([here, there]) => !names.has(`${there} = ${here}`))).toEqual([])
+  })
 })
