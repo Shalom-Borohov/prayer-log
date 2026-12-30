@@ -174,7 +174,7 @@ Light colours are in `tokens.css`. Dark colours are in `tokens-dark.css`, under 
 | 7-day table | seven columns up to 26px, marks 18px (14px in the legend and over the count), count column 44px; the legend has four items: the three marks and the dash |
 | Bars in לוח | five fixed places (שחרית, מוסף, מנחה, ערבית, learning), 5px wide, 14px tall, 2px apart |
 | Bars in סטטיסטיקה | 6px wide, 14px tall, 2px apart, so 31 days fit beside the name at 375px; on large text they wrap |
-| Round check | 24px, inside a 44px target |
+| Round check | 24px, inside a 44px target. A learning row has one at its start: an empty ring on a hint, a green check on an entry |
 | Shadow, card | `0 1px 2px` `primary` at 8%, `0 4px 14px` `primary` at 9%; dark `0 1px 2px rgb(0 0 0 / .4)` |
 | Shadow, cell | `0 1px 2px` `primary` at 12%, `0 2px 5px` `primary` at 7%; dark `0 1px 2px rgb(0 0 0 / .35)` |
 | Shadow, picked cell | `0 1px 2px` `foreground` at 20%, `0 3px 8px` `foreground` at 16%; dark `0 1px 3px rgb(0 0 0 / .5)` |
@@ -187,7 +187,7 @@ Noto Sans Hebrew everywhere except the recovery screen, which keeps the phone's 
 
 - **Press:** controls scale to .96 in 220ms, `ease-out`. Surfaces wider than about 200px change their fill to `muted` instead, and so does the place name at any width, because its width follows the name.
 - **Picking a cell or check:** colour and shadow change in 150ms.
-- **A saved mark (spec decision 124):** `pop`, 360ms `ease-out`: up to a peak at 35%, down to .98 at 65%, then rest. The peak is 1.06 for a cell, 1.25 for its icon, 1.2 for a round check and 1.25 for the streak, which starts 120ms later.
+- **A saved mark (spec decision 124):** `pop`, 360ms `ease-out`: up to a peak at 35%, down to .98 at 65%, then rest. The peak is 1.06 for a cell, 1.25 for its icon, 1.2 for a round check (a learning row's too, when one tap logged it) and 1.25 for the streak, which starts 120ms later.
 - **The day is complete:** `wave`, 360ms `ease-in-out`: each marked cell lifts 3px and grows to 1.04. It starts 480ms after the mark, once the streak has settled, and each row follows 70ms after the one above.
 - The values of both are in `src/pages/today/mark-motion.css`. Cells are 8px apart, so a cell can grow by no more than 4px at each side.
 - **Rows that come and go:** 250ms to open, 190ms to close, `cubic-bezier(0.77, 0, 0.175, 1)`, through `Expander`.

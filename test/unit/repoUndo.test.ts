@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/data/db'
-import { addLearning, allDays, insertLearning, removeLearning, restorePrayer, setPrayer, setWorn } from '../../src/data/repo'
+import { addLearning, allDays, removeLearning, repeatLearning, restoreLearning, restorePrayer, setPrayer, setWorn } from '../../src/data/repo'
 import type { DayRecord } from '../../src/domain/types'
 import { resetDb } from '../helpers/db'
 import { gemara, mishna } from '../helpers/learning'
@@ -83,20 +83,40 @@ describe('undoing a clear', () => {
     expect((await db.days.get(TISHA_BAV))?.tefillin).toBeUndefined()
   })
 
-  it('puts a deleted learning entry back in its place, leaving למדתי alone', async () => {
+  it('puts a deleted learning entry back in its place, leaving the stored tick alone', async () => {
+    const learning = [gemara('shabbat', 12), mishna('berakhot', 2)]
     await addLearning(DATE, gemara('shabbat', 12))
     await addLearning(DATE, mishna('berakhot', 2))
     await removeLearning(DATE, 0)
 
-    await insertLearning(DATE, 0, gemara('shabbat', 12))
+    await restoreLearning(DATE, learning, 0)
 
-    expect(await allDays()).toStrictEqual([
-      { date: DATE, prayers: {}, torah: true, learning: [gemara('shabbat', 12), mishna('berakhot', 2)] },
-    ])
+    expect(await allDays()).toStrictEqual([{ date: DATE, prayers: {}, torah: false, learning }])
+  })
+
+  it('adds nothing when the same place was logged again meanwhile', async () => {
+    await addLearning(DATE, gemara('shabbat', 12))
+    await removeLearning(DATE, 0)
+    await repeatLearning(DATE, gemara('shabbat', 12))
+
+    await restoreLearning(DATE, [gemara('shabbat', 12)], 0)
+
+    expect((await storedDay()).learning).toStrictEqual([gemara('shabbat', 12)])
+  })
+
+  it('brings back one of two entries for the same place', async () => {
+    const learning = [gemara('shabbat', 12), gemara('shabbat', 12)]
+    await addLearning(DATE, gemara('shabbat', 12))
+    await addLearning(DATE, gemara('shabbat', 12))
+    await removeLearning(DATE, 1)
+
+    await restoreLearning(DATE, learning, 1)
+
+    expect((await storedDay()).learning).toStrictEqual(learning)
   })
 
   it('brings back the only entry of a day that has since been removed', async () => {
-    await insertLearning(DATE, 0, gemara('shabbat', 12))
+    await restoreLearning(DATE, [gemara('shabbat', 12)], 0)
 
     expect(await allDays()).toStrictEqual([{ date: DATE, prayers: {}, torah: false, learning: [gemara('shabbat', 12)] }])
   })

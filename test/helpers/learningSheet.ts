@@ -27,7 +27,8 @@ export async function entryRow(label: string) {
   return row
 }
 
-export const hintRow = (label: string) => screen.findByLabelText(`בפעם הקודמת: ${label}`, { selector: 'button' })
+export const hintRow = (label: string) =>
+  screen.findByLabelText(`${label}, רישום כמו בפעם הקודמת`, { selector: 'button' })
 
 export const openNewLearning = async () =>
   fireEvent.click(await screen.findByLabelText('הוספת לימוד', { selector: 'button' }))

@@ -198,7 +198,7 @@ describe('backup', () => {
     await restoreBackup(backup, null)
 
     expect(await allDays()).toStrictEqual([
-      { date: '2026-10-26', prayers: {}, torah: true, learning: [gemara('shabbat', 12), mishna('berakhot', 2)] },
+      { date: '2026-10-26', prayers: {}, torah: false, learning: [gemara('shabbat', 12), mishna('berakhot', 2)] },
     ])
   })
 

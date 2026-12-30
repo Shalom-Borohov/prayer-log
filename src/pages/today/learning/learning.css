@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 100%;
+  flex: 1 1 auto;
   min-height: 44px;
   border-radius: 6px;
   font: inherit;
@@ -39,15 +39,21 @@
   column-gap: 8px;
 }
 
+.day-row-top + .learning-entry-row {
+  margin-top: var(--choice-gap);
+}
+
 .learning-entry-row:has(.parallels-button) .learning-text {
   flex: 0 1 auto;
 }
 
 .learning-entry {
-  flex: 1 1 auto;
-  width: auto;
-  padding-inline-start: 40px;
   color: var(--app-label);
+}
+
+.learning-entry .round-check {
+  background: var(--color-accent);
+  box-shadow: none;
 }
 
 ion-picker.learning-picker {
@@ -63,10 +69,6 @@ ion-picker.learning-picker {
 
 .learning-hint {
   color: var(--app-label-secondary);
-}
-
-.learning-hint .round-check {
-  margin-inline: 1px;
 }
 
 .add-learning {

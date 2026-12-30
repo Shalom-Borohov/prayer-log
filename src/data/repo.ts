@@ -1,4 +1,5 @@
 import { isTishaBav } from '../domain/hebrewCalendar'
+import { samePlace, sameTractate } from '../domain/learningPlaces'
 import { type DaySummary, summarizeDates } from '../domain/restorePreview'
 import {
   type Attendance,
@@ -83,8 +84,19 @@ export async function setTorahNote(date: string, note: string) {
   await updateDay(date, (day) => ({ ...day, torahNote: note }))
 }
 
+const withLearningAdded = (day: DayRecord, entry: LearningEntry): DayRecord => ({
+  ...day,
+  learning: [...(day.learning ?? []), entry],
+})
+
 export async function addLearning(date: string, entry: LearningEntry) {
-  await updateDay(date, (day) => ({ ...day, torah: true, learning: [...(day.learning ?? []), entry] }))
+  await updateDay(date, (day) => withLearningAdded(day, entry))
+}
+
+export async function repeatLearning(date: string, entry: LearningEntry) {
+  await updateDay(date, (day) =>
+    day.learning?.some((logged) => sameTractate(logged, entry)) ? day : withLearningAdded(day, entry),
+  )
 }
 
 export async function replaceLearning(date: string, index: number, entry: LearningEntry) {
@@ -95,7 +107,7 @@ export async function replaceLearning(date: string, index: number, entry: Learni
 }
 
 export async function removeLearning(date: string, index: number) {
-  await updateDay(date, (day) => ({ ...day, torah: true, learning: day.learning?.filter((_entry, at) => at !== index) }))
+  await updateDay(date, (day) => ({ ...day, learning: day.learning?.filter((_entry, at) => at !== index) }))
 }
 
 function withPlaceRenamed(day: DayRecord, from: string, to: string): DayRecord {
@@ -118,8 +130,15 @@ export async function renamePlace(from: string, to: string) {
   })
 }
 
-export async function insertLearning(date: string, index: number, entry: LearningEntry) {
-  await updateDay(date, (day) => ({ ...day, learning: (day.learning ?? []).toSpliced(index, 0, entry) }))
+export async function restoreLearning(date: string, before: LearningEntry[], index: number) {
+  const removed = before[index]
+  const timesLogged = (entries: LearningEntry[]) => entries.filter((entry) => samePlace(entry, removed)).length
+
+  await updateDay(date, (day) => {
+    const entries = day.learning ?? []
+
+    return timesLogged(entries) < timesLogged(before) ? { ...day, learning: entries.toSpliced(index, 0, removed) } : day
+  })
 }
 
 export async function restorePrayer(before: DayRecord, prayer: Prayer) {

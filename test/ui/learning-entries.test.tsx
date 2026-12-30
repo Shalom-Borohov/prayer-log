@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/data/db'
+import type { LearningEntry } from '../../src/domain/types'
+import { REPEAT_TAP_MS } from '../../src/pages/today/learning/oneTapLog'
 import { freezeDate } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
 import { day } from '../helpers/days'
@@ -26,11 +28,15 @@ const TODAY = '2026-10-28'
 
 const stored = () => db.days.get(TODAY)
 
+const learnedCheck = () => screen.findByLabelText('למדתי תורה', { selector: 'button' })
+
+const learningTexts = () => Array.from(document.querySelectorAll('.learning-text'), (text) => text.textContent)
+
 describe('learning entries on the Torah row', () => {
   beforeEach(resetDb)
   freezeDate(new Date(2026, 9, 28, 10).getTime())
 
-  it('adds a גמרא entry chosen in the sheet and ticks למדתי', async () => {
+  it('adds a גמרא entry chosen in the sheet, and למדתי shows ticked', async () => {
     renderAt('/tabs/today')
 
     await openNewLearning()
@@ -41,7 +47,7 @@ describe('learning entries on the Torah row', () => {
 
     await learningSheetCloses()
     await waitFor(async () => expect((await stored())?.learning).toEqual([gemara('shabbat', 12)]))
-    expect((await stored())?.torah).toBe(true)
+    expect(await learnedCheck()).toHaveAttribute('aria-checked', 'true')
   })
 
   it('adds a second entry of the other kind after the first', async () => {
@@ -73,7 +79,7 @@ describe('learning entries on the Torah row', () => {
     expect((await stored())?.learning).toEqual([gemara('shabbat', 13), mishna('avot', 3)])
   })
 
-  it('deletes an entry from its sheet and keeps the למדתי tick', async () => {
+  it('deletes an entry from its sheet and keeps a למדתי ticked by hand', async () => {
     await db.days.put(day(TODAY, { torah: true, learning: [gemara('shabbat', 12)] }))
     renderAt('/tabs/today')
 
@@ -181,24 +187,130 @@ describe('last time\'s entries as hints', () => {
   beforeEach(resetDb)
   freezeDate(new Date(2026, 9, 28, 10).getTime())
 
-  it('shows the latest earlier day\'s entries as hints that save nothing until שמירה', async () => {
-    await db.days.put(day('2026-10-26', { torah: true, learning: [gemara('shabbat', 12)] }))
+  const YESTERDAY = '2026-10-27'
+  const lastLearned = (...learning: LearningEntry[]) => db.days.put(day(YESTERDAY, { learning }))
+  const logged = (label: string) => screen.findByText(`הלימוד נרשם: ${label}`)
+
+  it('logs the same place in one tap, with no sheet', async () => {
+    await lastLearned(mishna('berakhot', 3))
     renderAt('/tabs/today')
 
-    fireEvent.click(await hintRow('גמרא · שבת דף י״ב'))
-    expect(await tractateColumn()).toHaveProperty('value', 'shabbat')
-    expect(await placeColumn('דף')).toHaveProperty('value', 12)
+    const check = await learnedCheck()
+
+    fireEvent.click(await hintRow('משנה · ברכות פרק ג׳'))
+    await logged('משנה · ברכות פרק ג׳')
+
+    expect((await stored())?.learning).toEqual([mishna('berakhot', 3)])
+    await waitFor(() => expect(check).toHaveAttribute('aria-checked', 'true'))
+    expect(screen.queryByText('לימוד', { selector: 'ion-title' })).not.toBeInTheDocument()
+  })
+
+  it('ignores a second tap at once, and opens the entry on a later one', async () => {
+    await lastLearned(mishna('berakhot', 3))
+    renderAt('/tabs/today')
+
+    const row = await hintRow('משנה · ברכות פרק ג׳')
+
+    fireEvent.click(row)
+    fireEvent.click(row)
+    await logged('משנה · ברכות פרק ג׳')
+    fireEvent.click(await entryRow('משנה · ברכות פרק ג׳'))
+
+    expect(screen.queryByText('לימוד', { selector: 'ion-title' })).not.toBeInTheDocument()
+    expect((await stored())?.learning).toEqual([mishna('berakhot', 3)])
+
+    await new Promise((resolve) => setTimeout(resolve, REPEAT_TAP_MS))
+    fireEvent.click(await entryRow('משנה · ברכות פרק ג׳'))
+
+    expect(await placeColumn('פרק')).toHaveProperty('value', 3)
     await tapInSheet('ביטול')
-
     await learningSheetCloses()
-    expect(await stored()).toBeUndefined()
+  })
+
+  it('logs two hints tapped one right after the other, each in its place', async () => {
+    await lastLearned(gemara('shabbat', 12), mishna('avot', 3))
+    renderAt('/tabs/today')
+
+    fireEvent.click(await hintRow('משנה · אבות פרק ג׳'))
+    await logged('משנה · אבות פרק ג׳')
+    expect(learningTexts()).toEqual(['גמרא · שבת דף י״ב', 'משנה · אבות פרק ג׳'])
 
     fireEvent.click(await hintRow('גמרא · שבת דף י״ב'))
+    await logged('גמרא · שבת דף י״ב')
+
+    expect((await stored())?.learning).toEqual([mishna('avot', 3), gemara('shabbat', 12)])
+    expect(learningTexts()).toEqual(['גמרא · שבת דף י״ב', 'משנה · אבות פרק ג׳'])
+  })
+
+  it('opens the entry of the tapped row when the rows are not in stored order', async () => {
+    await lastLearned(gemara('shabbat', 12), mishna('avot', 3))
+    await db.days.put(day(TODAY, { learning: [mishna('avot', 3), gemara('shabbat', 12)] }))
+    renderAt('/tabs/today')
+
+    fireEvent.click(await entryRow('גמרא · שבת דף י״ב'))
     await choosePlace('דף', 13)
     await tapInSheet('שמירה')
+    await learningSheetCloses()
 
-    await waitFor(async () => expect((await stored())?.learning).toEqual([gemara('shabbat', 13)]))
-    await waitFor(() => expect(screen.queryByLabelText('בפעם הקודמת: גמרא · שבת דף י״ב')).not.toBeInTheDocument())
+    expect((await stored())?.learning).toEqual([mishna('avot', 3), gemara('shabbat', 13)])
+  })
+
+  it('keeps the focus on the row it logged', async () => {
+    await lastLearned(mishna('berakhot', 3))
+    renderAt('/tabs/today')
+
+    const row = await hintRow('משנה · ברכות פרק ג׳')
+
+    row.focus()
+    fireEvent.click(row)
+    await logged('משנה · ברכות פרק ג׳')
+
+    expect(await entryRow('משנה · ברכות פרק ג׳')).toBe(row)
+    expect(row).toHaveFocus()
+    expect(row).not.toHaveAttribute('aria-label')
+  })
+
+  it('logs the nearest place for one outside its מסכת', async () => {
+    await lastLearned(mishna('avot', 9))
+    renderAt('/tabs/today')
+
+    fireEvent.click(await hintRow('משנה · אבות פרק ו׳'))
+    await logged('משנה · אבות פרק ו׳')
+
+    expect((await stored())?.learning).toEqual([mishna('avot', 6)])
+  })
+
+  it('leaves the day as it was when the logged entry is deleted, and החזרה brings it back', async () => {
+    await lastLearned(mishna('berakhot', 3))
+    await db.days.put(day(TODAY, { learning: [mishna('berakhot', 3)] }))
+    renderAt('/tabs/today')
+
+    fireEvent.click(await entryRow('משנה · ברכות פרק ג׳'))
+    await tapInSheet('מחיקת הלימוד')
+    await learningSheetCloses()
+
+    expect(await stored()).toBeUndefined()
+    await hintRow('משנה · ברכות פרק ג׳')
+    expect(await learnedCheck()).toHaveAttribute('aria-checked', 'false')
+
+    await clickToastButton('החזרה')
+    await waitFor(async () => expect((await stored())?.learning).toEqual([mishna('berakhot', 3)]))
+  })
+
+  it('keeps the hint and says so when the save fails', async () => {
+    await lastLearned(mishna('berakhot', 3))
+    renderAt('/tabs/today')
+
+    const row = await hintRow('משנה · ברכות פרק ג׳')
+    const failedWrite = vi.spyOn(db.days, 'put').mockRejectedValue(new Error('lost'))
+
+    fireEvent.click(row)
+    await waitFor(() => expect(toasts()).toContain('לא נשמר. אפשר לנסות שוב.'))
+    failedWrite.mockRestore()
+
+    expect(await hintRow('משנה · ברכות פרק ג׳')).toBe(row)
+    expect(screen.queryByText(/הלימוד נרשם/)).not.toBeInTheDocument()
+    expect(await stored()).toBeUndefined()
   })
 
   it('opens "+" on the latest kind and place', async () => {

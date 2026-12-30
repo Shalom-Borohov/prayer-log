@@ -37,7 +37,7 @@ interface LearningFormProps {
   target: LearningTarget
   onClose: () => void
   onAdded: () => void
-  onDeleted: (entry: LearningEntry, index: number) => void
+  onDeleted: (index: number) => void
 }
 
 const isKind = (value: SegmentValue | undefined): value is LearningKind =>
@@ -77,7 +77,7 @@ function LearningForm({ date, records, target, onClose, onAdded, onDeleted }: Le
 
   async function remove(at: number) {
     if (await commit(() => removeLearning(date, at))) {
-      onDeleted(target.entry, at)
+      onDeleted(at)
     }
   }
 
@@ -131,7 +131,7 @@ interface LearningSheetProps {
   onClose: () => void
   onDismissed: () => void
   onAdded: () => void
-  onDeleted: (entry: LearningEntry, index: number) => void
+  onDeleted: (index: number) => void
 }
 
 export function LearningSheet({

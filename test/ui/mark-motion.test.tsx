@@ -7,8 +7,8 @@ import { freezeDate } from '../helpers/clock'
 import { markIn, row } from '../helpers/dayRows'
 import { resetDb } from '../helpers/db'
 import { day } from '../helpers/days'
-import { gemara } from '../helpers/learning'
-import { learningSheetCloses, openNewLearning, tapInSheet } from '../helpers/learningSheet'
+import { gemara, mishna } from '../helpers/learning'
+import { entryRow, hintRow, learningSheetCloses, openNewLearning, tapInSheet } from '../helpers/learningSheet'
 import { clickToastButton, toasts } from '../helpers/overlays'
 import { renderAt } from '../helpers/renderAt'
 
@@ -163,6 +163,28 @@ describe('the motion of a mark on היום', () => {
 
     expect((await db.days.get(TODAY))?.learning).toHaveLength(2)
     expect(popped()).toEqual([])
+  })
+
+  it('pops the row of learning logged in one tap, and the תורה check it ticks', async () => {
+    await db.days.put(day(YESTERDAY, { learning: [mishna('berakhot', 3)] }))
+    renderAt('/tabs/today')
+
+    fireEvent.click(await hintRow('משנה · ברכות פרק ג׳'))
+    await ticked(torahCheck)
+
+    await waitFor(async () =>
+      expect(popped()).toEqual([await torahCheck(), await streakBadge('תורה'), await entryRow('משנה · ברכות פרק ג׳')]),
+    )
+  })
+
+  it('pops only the row of learning logged in one tap on a day already ticked', async () => {
+    await db.days.put(day(YESTERDAY, { learning: [mishna('berakhot', 3)] }))
+    await db.days.put(day(TODAY, { torah: true }))
+    renderAt('/tabs/today')
+
+    fireEvent.click(await hintRow('משנה · ברכות פרק ג׳'))
+
+    await waitFor(async () => expect(popped()).toEqual([await entryRow('משנה · ברכות פרק ג׳')]))
   })
 
   it('waves through the marks when the last missing prayer is marked', async () => {

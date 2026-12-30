@@ -5,16 +5,41 @@ import type { DayRecord, LearningEntry, LearningKind } from './types'
 
 export const sameTractate = (a: LearningEntry, b: LearningEntry) => a.kind === b.kind && a.tractate === b.tractate
 
+export const samePlace = (first: LearningEntry, second: LearningEntry) =>
+  sameTractate(first, second) && learningPlace(first) === learningPlace(second)
+
 const entriesUpTo = (records: DayRecord[], date: string) =>
   latestFirst(records)
     .filter((record) => record.date <= date)
     .flatMap((record) => (record.learning ?? []).toReversed())
 
-export function learningHints(records: DayRecord[], date: string): LearningEntry[] {
-  const logged = records.find((record) => record.date === date)?.learning ?? []
+export interface LearningRow {
+  entry: LearningEntry
+  index: number | null
+}
+
+function learningHints(records: DayRecord[], date: string): LearningEntry[] {
   const previous = latestFirst(records).find((record) => record.date < date && record.learning?.length)?.learning ?? []
 
-  return previous.filter((hint) => !logged.some((entry) => sameTractate(entry, hint)))
+  return previous
+    .filter((entry, index) => !previous.slice(index + 1).some((later) => sameTractate(later, entry)))
+    .map(withPlaceInRange)
+}
+
+export function learningRows(records: DayRecord[], date: string): LearningRow[] {
+  const hints = learningHints(records, date)
+  const logged = records.find((record) => record.date === date)?.learning ?? []
+  const entries = logged.map((entry, index) => ({ entry, index }))
+
+  const hintSlots = hints.flatMap((hint): LearningRow[] => {
+    const inTractate = entries.filter(({ entry }) => sameTractate(entry, hint))
+
+    return inTractate.length > 0 ? inTractate : [{ entry: hint, index: null }]
+  })
+
+  const others = entries.filter(({ entry }) => !hints.some((hint) => sameTractate(entry, hint)))
+
+  return [...hintSlots, ...others]
 }
 
 export function isPlaceInRange(entry: LearningEntry): boolean {
