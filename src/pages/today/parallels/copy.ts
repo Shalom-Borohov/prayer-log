@@ -1,0 +1,18 @@
+export const PARALLELS_COPY = {
+  parallels: 'מקבילות',
+  openFor: (place: string) => `מקבילות, ${place}`,
+  sheet: (place: string) => `מקבילות · ${place}`,
+  loading: 'המקבילות נפתחות…',
+  failed: 'לא הצלחנו לפתוח את המקבילות',
+  partial: 'חלק מהמקבילות לא נפתחו',
+  stillMissing: 'עדיין לא הצלחנו. אפשר לנסות שוב בהמשך.',
+  retry: 'לנסות שוב',
+  folded: '…',
+  showWhole: (reference: string) => `הצגת הקטע המלא, ${reference}`,
+  identical: 'נוסח זהה',
+  mostlyDifferent: 'הנוסח שונה ברובו',
+  textCredit: 'הטקסט: מהדורת ויליאם דוידסון, תלמוד קורן נאה, דרך ספריא',
+  textLicence: 'CC BY-NC',
+  linksCredit: 'המקבילות: מסורת הש״ס, מתוך ספריא, אחרי סינון',
+  linksLicence: 'CC BY',
+} as const

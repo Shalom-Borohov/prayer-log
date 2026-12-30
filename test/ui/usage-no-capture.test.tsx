@@ -7,6 +7,7 @@ import { day } from '../helpers/days'
 import { cell, ionField } from '../helpers/ionic'
 import { gemara } from '../helpers/learning'
 import { entryRow, hintRow, learningSheet, openNewLearning } from '../helpers/learningSheet'
+import { openParallels, parallelsButton, serveParallels } from '../helpers/parallels'
 import { renderAt } from '../helpers/renderAt'
 
 const NO_CAPTURE = 'ph-no-capture'
@@ -30,6 +31,15 @@ describe('what usage tracking never reads from a tap', () => {
 
     expect(await entryRow('גמרא · ברכות דף ה׳')).toHaveClass(NO_CAPTURE)
     expect(await hintRow('גמרא · שבת דף י״ב')).toHaveClass(NO_CAPTURE)
+  })
+
+  it('the מקבילות button and its sheet', async () => {
+    serveParallels()
+    await db.days.put(day('2026-10-28', { torah: true, learning: [gemara('temurah', 6)] }))
+    renderAt('/tabs/today')
+
+    expect(await parallelsButton('תמורה דף ו׳')).toHaveClass(NO_CAPTURE)
+    expect(await openParallels('תמורה דף ו׳')).toHaveClass(NO_CAPTURE)
   })
 
   it('today\'s streaks, banner day rows, note field and 7-day table', async () => {

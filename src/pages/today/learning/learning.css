@@ -29,12 +29,23 @@
 .learning-text {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+.learning-entry-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+}
+
+.learning-entry-row:has(.parallels-button) .learning-text {
+  flex: 0 1 auto;
 }
 
 .learning-entry {
+  flex: 1 1 auto;
+  width: auto;
   padding-inline-start: 40px;
   color: var(--app-label);
 }
